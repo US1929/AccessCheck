@@ -6,10 +6,10 @@ interface SeverityBarsProps {
 }
 
 const severityConfig: Array<{ key: Severity; label: string; color: string }> = [
-  { key: 'critical', label: 'Critici', color: '#ef4444' },
-  { key: 'serious', label: 'Gravi', color: '#f97316' },
-  { key: 'moderate', label: 'Medi', color: '#eab308' },
-  { key: 'minor', label: 'Minori', color: '#22c55e' },
+  { key: 'critical', label: 'Critical', color: '#ef4444' },
+  { key: 'serious', label: 'Serious', color: '#f97316' },
+  { key: 'moderate', label: 'Moderate', color: '#eab308' },
+  { key: 'minor', label: 'Minor', color: '#22c55e' },
 ]
 
 export function SeverityBars({ values }: SeverityBarsProps) {

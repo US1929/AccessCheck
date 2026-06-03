@@ -71,7 +71,7 @@ export function ScreenshotViewer({
     return (
       <div className="browser-chrome flex min-h-[260px] items-center justify-center">
         <p className="text-center text-sm text-zinc-500">
-          Esegui una scansione per visualizzare lo screenshot.
+          Run a scan to view the screenshot.
         </p>
       </div>
     )
@@ -98,10 +98,10 @@ export function ScreenshotViewer({
         </div>
         {/* Legend */}
         <div className="hidden items-center gap-2 text-[10px] sm:flex">
-          <span className="flex items-center gap-1 text-rose-400"><span className="h-2 w-2 rounded-full bg-rose-500/70" />Critico</span>
-          <span className="flex items-center gap-1 text-orange-400"><span className="h-2 w-2 rounded-full bg-orange-500/70" />Grave</span>
-          <span className="flex items-center gap-1 text-amber-400"><span className="h-2 w-2 rounded-full bg-amber-500/70" />Medio</span>
-          <span className="flex items-center gap-1 text-emerald-400"><span className="h-2 w-2 rounded-full bg-emerald-500/70" />Minore</span>
+          <span className="flex items-center gap-1 text-rose-400"><span className="h-2 w-2 rounded-full bg-rose-500/70" />Critical</span>
+          <span className="flex items-center gap-1 text-orange-400"><span className="h-2 w-2 rounded-full bg-orange-500/70" />Serious</span>
+          <span className="flex items-center gap-1 text-amber-400"><span className="h-2 w-2 rounded-full bg-amber-500/70" />Moderateum</span>
+          <span className="flex items-center gap-1 text-emerald-400"><span className="h-2 w-2 rounded-full bg-emerald-500/70" />Minor</span>
         </div>
         <span className="ml-2 text-[10px] text-zinc-500">{issuesWithBoxes.length} issue mappate</span>
       </div>

@@ -11,11 +11,11 @@ import type { ChatMessage, HistoryPoint, Issue, PersonaView, ScanResult, ScanSta
 import { translateDescription, translateHelp } from './translations'
 
 const severityOptions: Array<{ id: 'all' | Severity; label: string }> = [
-  { id: 'critical', label: 'Critici' },
-  { id: 'serious', label: 'Gravi' },
-  { id: 'moderate', label: 'Medi' },
-  { id: 'minor', label: 'Minori' },
-  { id: 'all', label: 'Tutti' },
+  { id: 'critical', label: 'Critical' },
+  { id: 'serious', label: 'Serious' },
+  { id: 'moderate', label: 'Moderate' },
+  { id: 'minor', label: 'Minor' },
+  { id: 'all', label: 'All' },
 ]
 
 type ActiveView = 'dashboard' | 'scans' | 'ai-remediation' | 'readability'
@@ -38,59 +38,59 @@ function buildFallbackRemediation(issue: Issue, persona: PersonaView) {
   if (isContrastIssue) {
     return {
       explanation:
-        'Il contrasto colore non raggiunge la soglia WCAG richiesta. Rendi piu forte la differenza tra testo e sfondo e verifica gli stati hover/focus.',
-      before: issue.html_snippet || '<elemento non disponibile>',
+        'Color contrast does not meet the required WCAG threshold. Increase the difference between text and background and verify hover/focus states.',
+      before: issue.html_snippet || '<element not available>',
       after:
         persona === 'designer'
-          ? '<!-- Esempio -->\n<button style="background:#005fcc;color:#ffffff">Azione</button>\n<!-- Target: contrasto minimo 4.5:1 -->'
+          ? '<!-- Example -->\n<button style="background:#005fcc;color:#ffffff">Azione</button>\n<!-- Target: min contrast 4.5:1 -->'
           : '<button class="btn-primary">Azione</button>\n\n.btn-primary {\n  background: #005fcc;\n  color: #ffffff;\n}\n.btn-primary:focus {\n  outline: 3px solid #ffbf47;\n  outline-offset: 2px;\n}',
-      impact: 'Migliora leggibilita, usabilita per ipovedenti e conformita WCAG 1.4.3.',
+      impact: 'Improves readability, usability for visually impaired users, and WCAG 1.4.3 compliance.',
     }
   }
 
   if (issue.rule_id === 'target-size' || issue.rule_id === 'target-size-enhanced') {
     return {
       explanation:
-        'L\'area cliccabile dell\'elemento è troppo piccola (< 44×44px). La correzione corretta è aumentare le dimensioni tramite CSS — mai annidare un <a> dentro un <button>.',
+        'The clickable area is too small (< 44×44px). The correct fix is to increase dimensions via CSS — never nest an <a> inside a <button>.',
       before: issue.html_snippet || '<a href="#">Link</a>',
-      after: `/* CSS */\na, button {\n  display: inline-block;\n  min-width: 44px;\n  min-height: 44px;\n  padding: 10px 16px;\n  line-height: 1.2;\n}\n\n/* oppure via padding diretto */\n${issue.html_snippet?.replace('>', ' style="display:inline-block;min-width:44px;min-height:44px;padding:10px 16px">') || '<a href="#" style="display:inline-block;min-width:44px;min-height:44px;padding:10px 16px">Link</a>'}`,
-      impact: 'Migliora l\'usabilità per utenti con difficoltà motorie e touch (WCAG 2.5.5).',
+      after: `/* CSS */\na, button {\n  display: inline-block;\n  min-width: 44px;\n  min-height: 44px;\n  padding: 10px 16px;\n  line-height: 1.2;\n}\n\n/* or via direct padding */\n${issue.html_snippet?.replace('>', ' style="display:inline-block;min-width:44px;min-height:44px;padding:10px 16px">') || '<a href="#" style="display:inline-block;min-width:44px;min-height:44px;padding:10px 16px">Link</a>'}`,
+      impact: 'Improves usability for users with motor difficulties and touch devices (WCAG 2.5.5).',
     }
   }
 
   if (issue.rule_id === 'link-name') {
     return {
-      explanation: 'Il link non ha testo accessibile. Aggiungi testo visibile o un aria-label.',
+      explanation: 'The link has no accessible text. Add visible text or an aria-label.',
       before: issue.html_snippet || '<a href="#"><img src="icon.svg"></a>',
       after: '<a href="#" aria-label="Vai alla pagina prodotti"><img src="icon.svg" alt=""></a>',
-      impact: 'Consente agli utenti screen reader di capire la destinazione del link.',
+      impact: 'Allows screen reader users to understand the link destination.',
     }
   }
 
   if (issue.rule_id === 'image-alt') {
     return {
-      explanation: 'Le immagini informative devono avere un testo alternativo significativo e contestuale.',
+      explanation: 'Informative images must have meaningful and contextual alternative text.',
       before: issue.html_snippet || '<img src="hero.jpg">',
       after: '<img src="hero.jpg" alt="Panoramica del prodotto AccessCheck con dashboard accessibilita">',
-      impact: 'Migliora l esperienza con screen reader e la conformita WCAG 1.1.1.',
+      impact: 'Improves screen reader experience and WCAG 1.1.1 compliance.',
     }
   }
 
   if (issue.rule_id === 'label') {
     return {
-      explanation: 'Ogni campo form deve avere una label esplicita collegata via for/id o aria-label.',
+      explanation: 'Every form field must have an explicit label linked via for/id or aria-label.',
       before: issue.html_snippet || '<input type="text" placeholder="Email">',
       after: '<label for="email">Email</label>\n<input id="email" type="email" autocomplete="email">',
-      impact: 'Migliora compilazione, comprensione e accessibilita da tastiera/screen reader.',
+      impact: 'Improves form filling, understanding, and keyboard/screen reader accessibility.',
     }
   }
 
   return {
     explanation:
-      'Correzione suggerita in modalita locale. Verifica semantica HTML, focus visibile, nomi accessibili e coerenza con WCAG.',
+      'Suggested fix in local mode. Verify HTML semantics, visible focus, accessible names, and WCAG consistency.',
     before: issue.html_snippet || '<no snippet>',
-    after: '1) Usa elemento HTML semantico corretto\n2) Aggiungi attributi ARIA solo quando necessario\n3) Verifica focus e navigazione tastiera\n4) Riesegui la scansione',
-    impact: 'Riduce il rischio di errori bloccanti e migliora la qualita complessiva della UI.',
+    after: '1) Use correct semantic HTML element\n2) Add ARIA attributes only when necessary\n3) Verify focus and keyboard navigation\n4) Re-run the scan',
+    impact: 'Reduces the risk of blocking errors and improves overall UI quality.',
   }
 }
 
@@ -108,7 +108,7 @@ function renderWithAriaTooltip(text: string) {
       {text.slice(0, start)}
       <span
         className="aria-term-hint"
-        title="ARIA (Accessible Rich Internet Applications) è un insieme di attributi HTML che aiuta le tecnologie assistive a interpretare ruoli, stati e nomi accessibili dei componenti."
+        title="ARIA (Accessible Rich Internet Applications) is a set of HTML attributes that helps assistive technologies interpret roles, states, and accessible names of components."
       >
         {text.slice(start, end)}
       </span>
@@ -265,14 +265,14 @@ function App() {
     }
 
     const map: Record<NonNullable<ScanStatusResponse['progress']>['phase'], string> = {
-      queued: 'In coda',
-      starting: 'Avvio scanner',
-      login: 'Login automatico',
-      scanning: 'Analisi pagine',
-      finalizing: 'Finalizzazione report',
-      completed: 'Completato',
-      failed: 'Interrotto',
-      canceled: 'Annullato',
+      queued: 'Queued',
+      starting: 'Starting scanner',
+      login: 'Auto-login',
+      scanning: 'Scanning pages',
+      finalizing: 'Finalizing report',
+      completed: 'Completed',
+      failed: 'Failed',
+      canceled: 'Canceled',
     }
 
     return map[scanProgress.phase]
@@ -301,14 +301,14 @@ function App() {
 
         if (status.status === 'failed') {
           clearInterval(timer)
-          setError(status.error ?? 'Scansione fallita')
+          setError(status.error ?? 'Scan failed')
           setIsSubmitting(false)
           setJobId(null)
         }
 
         if (status.status === 'canceled') {
           clearInterval(timer)
-          setInfoMessage(status.error ?? 'Scansione annullata')
+          setInfoMessage(status.error ?? 'Scan canceled')
           setIsSubmitting(false)
           setCancelBusy(false)
           setJobId(null)
@@ -348,7 +348,7 @@ function App() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (manualSessionId) {
-      setError('Hai un browser login aperto: completa OTP e premi prima "conferma sessione".')
+      setError('You have an open browser login: complete OTP and click "confirm session" first.')
       setInfoMessage(null)
       return
     }
@@ -452,7 +452,7 @@ function App() {
 
     setError(null)
     setInfoMessage(
-      'Apro un browser reale: inserisci USER/PASSWORD direttamente nel sito aperto e completa OTP. Poi premi il bottone di conferma per salvare/chiudere.',
+      'Opening a real browser: insert USER/PASSWORD directly in the opened site and complete OTP. Then press the confirm button to save/close.',
     )
     setManualLoginBusy(true)
 
@@ -463,7 +463,7 @@ function App() {
         timeout_seconds: 240,
       })
       setManualSessionId(result.session_id)
-      setInfoMessage(`Browser login aperto su ${result.opened_url}. Completa login/OTP e poi premi conferma sessione.`)
+      setInfoMessage(`Browser login opened on ${result.opened_url}. Complete login/OTP and then press confirm session.`)
     } catch (manualError) {
       setError((manualError as Error).message)
     } finally {
@@ -480,7 +480,7 @@ function App() {
     setConfirmSessionBusy(true)
     setError(null)
     if (!manualSessionId) {
-      setError('Nessuna sessione manuale aperta. Premi prima "Apri login manuale assistito".')
+      setError('No manual session open. Press "Open assisted manual login" first.')
       setConfirmSessionBusy(false)
       return
     }
@@ -488,7 +488,7 @@ function App() {
       const result = await confirmManualSession({
         session_id: manualSessionId,
       })
-      setInfoMessage(`Sessione confermata su ${result.final_url}. Ora lancia la scansione.`)
+      setInfoMessage(`Session confirmed on ${result.final_url}. Now start the scan.`)
       setUrl(result.final_url)
       setManualSessionId(null)
     } catch (confirmError) {
@@ -529,7 +529,7 @@ function App() {
     setError(null)
     try {
       await cancelScan(jobId)
-      setInfoMessage('Richiesta di annullamento inviata. Arresto della scansione in corso...')
+      setInfoMessage('Cancellation request sent. Stopping scan...')
     } catch (cancelError) {
       setError((cancelError as Error).message)
       setCancelBusy(false)
@@ -572,7 +572,7 @@ function App() {
               />
             </div>
             <button className="action-btn shrink-0 whitespace-nowrap" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Scansione...' : 'Esegui scan'}
+              {isSubmitting ? 'Scanning...' : 'Run scan'}
             </button>
             {isSubmitting && jobId && (
               <button
@@ -650,16 +650,16 @@ function App() {
             <div className="mx-auto max-w-[1700px]">
               <div className="flex items-center gap-2 mb-3">
                 <Lock size={13} className="text-cyan-400" />
-                <span className="text-xs font-semibold text-zinc-300">Login automatico AI</span>
+                <span className="text-xs font-semibold text-zinc-300">AI Auto-login</span>
                 <span className="text-[10px] text-zinc-500 ml-1">
-                  — il LLM analizza il form e compila le credenziali
+                  — the LLM analyzes the form and fills the credentials
                 </span>
               </div>
               <div className="grid gap-3 md:grid-cols-3">
                 <label>
                   <span className="mb-1 block text-xs text-zinc-400">
                     Login URL
-                    <span className="text-zinc-600 ml-1">(opzionale — se diverso dall'URL principale)</span>
+                    <span className="text-zinc-600 ml-1">(optional — if different from main URL)</span>
                   </span>
                   <input
                     value={loginUrl}
@@ -671,7 +671,7 @@ function App() {
                   />
                 </label>
                 <label>
-                  <span className="mb-1 block text-xs text-zinc-400">Username / Codice identificativo</span>
+                  <span className="mb-1 block text-xs text-zinc-400">Username / Identifier</span>
                   <input
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
@@ -695,7 +695,7 @@ function App() {
                       type="button"
                       onClick={() => setShowPasswordPlain(v => !v)}
                       className="absolute inset-y-0 right-2 flex items-center text-zinc-500 hover:text-zinc-300 transition"
-                      aria-label={showPasswordPlain ? 'Nascondi password' : 'Mostra password'}
+                      aria-label={showPasswordPlain ? 'Hide password' : 'Show password'}
                     >
                       {showPasswordPlain ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
@@ -703,7 +703,7 @@ function App() {
                 </label>
               </div>
               <p className="mt-2 text-[10px] text-zinc-600">
-                Le credenziali non vengono salvate — usate solo in memoria durante la scansione.
+                Credentials are not saved — used only in memory during scanning.
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button
@@ -712,7 +712,7 @@ function App() {
                   disabled={manualLoginBusy || isSubmitting}
                   className="rounded-lg border border-cyan-700/70 bg-cyan-900/30 px-3 py-1.5 text-xs font-medium text-cyan-200 transition hover:bg-cyan-800/40 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {manualLoginBusy ? 'Apertura browser e attesa login...' : 'Apri login manuale assistito'}
+                  {manualLoginBusy ? 'Opening browser and waiting for login...' : 'Open assisted manual login'}
                 </button>
                 <button
                   type="button"
@@ -720,10 +720,10 @@ function App() {
                   disabled={confirmSessionBusy || manualLoginBusy || isSubmitting || !manualSessionId}
                   className="rounded-lg border border-emerald-700/70 bg-emerald-900/30 px-3 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-800/40 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {confirmSessionBusy ? 'Conferma in corso...' : 'Ho completato login/OTP: conferma sessione'}
+                  {confirmSessionBusy ? 'Confirming...' : 'I completed login/OTP: confirm session'}
                 </button>
                 <span className="text-[10px] text-zinc-500">
-                  Inserisci le credenziali nella pagina aperta (non nel popup). La finestra resta aperta abbastanza per completare login/OTP.
+                  Enter credentials in the opened page (not in the popup). The window remains open long enough to complete login/OTP.
                 </span>
               </div>
             </div>
@@ -740,23 +740,23 @@ function App() {
               </label>
               <label className="flex items-center gap-2 text-sm text-zinc-300 md:col-span-2">
                 <input checked={crawlEnabled} onChange={(e) => setCrawlEnabled(e.target.checked)} type="checkbox" />
-                Crawl multipagina
+                Multi-page crawl
               </label>
               {crawlEnabled && (
                 <>
                   <label>
-                    <span className="mb-1 block text-xs text-zinc-400">Max pagine</span>
+                    <span className="mb-1 block text-xs text-zinc-400">Max pages</span>
                     <input value={maxPages} onChange={(e) => setMaxPages(Number(e.target.value) || 1)} className="w-full rounded-lg border border-zinc-700 bg-zinc-900/80 px-3 py-2 text-sm text-zinc-100 outline-none" min={1} max={25} type="number" />
                   </label>
                   <label>
-                    <span className="mb-1 block text-xs text-zinc-400">Profondità</span>
+                    <span className="mb-1 block text-xs text-zinc-400">Depth</span>
                     <input value={maxDepth} onChange={(e) => setMaxDepth(Number(e.target.value) || 0)} className="w-full rounded-lg border border-zinc-700 bg-zinc-900/80 px-3 py-2 text-sm text-zinc-100 outline-none" min={0} max={3} type="number" />
                   </label>
                 </>
               )}
               <label className="flex items-center gap-2 text-sm text-zinc-300 md:col-span-2">
                 <input checked={excludeCookieIssues} onChange={(e) => setExcludeCookieIssues(e.target.checked)} type="checkbox" />
-                Escludi issue layer cookie
+                Exclude cookie layer issues
               </label>
             </div>
           </div>
@@ -770,16 +770,16 @@ function App() {
         {isSubmitting && scanProgress && (
           <section className="card mb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs uppercase tracking-[0.16em] text-zinc-400">Scansione in corso</p>
+              <p className="text-xs uppercase tracking-[0.16em] text-zinc-400">Scan in progress</p>
               <p className="text-sm text-cyan-200">{phaseLabel}</p>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-800">
               <div className="h-full rounded-full bg-cyan-400 transition-all duration-500" style={{ width: `${progressPercent}%` }} />
             </div>
             <div className="mt-3 grid gap-2 text-sm text-zinc-300 md:grid-cols-3">
-              <p>Pagine analizzate: <span className="text-cyan-200">{scanProgress.scanned_pages}</span> / {scanProgress.max_pages}</p>
-              <p>Scoperte: <span className="text-cyan-200">{scanProgress.discovered_pages}</span></p>
-              <p>In coda: <span className="text-cyan-200">{scanProgress.queued_pages}</span></p>
+              <p>Pages scanned: <span className="text-cyan-200">{scanProgress.scanned_pages}</span> / {scanProgress.max_pages}</p>
+              <p>Discovered: <span className="text-cyan-200">{scanProgress.discovered_pages}</span></p>
+              <p>Queued: <span className="text-cyan-200">{scanProgress.queued_pages}</span></p>
             </div>
             {scanProgress.current_url && (
               <p className="mt-2 truncate rounded-lg border border-zinc-700 bg-zinc-900/70 px-3 py-2 text-xs text-zinc-300">
@@ -792,7 +792,7 @@ function App() {
                   <div key={`${page.url}-${page.status}`} className="flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-900/70 px-3 py-1.5 text-xs">
                     <span className="truncate pr-3 text-zinc-300">{page.title || page.url}</span>
                     <span className={page.status === 'completed' ? 'text-emerald-300' : 'text-amber-300'}>
-                      {page.status === 'completed' ? `✓ ${page.issues ?? 0} issue` : 'in analisi...'}
+                      {page.status === 'completed' ? `✓ ${page.issues ?? 0} issue` : 'scanning...'}
                     </span>
                   </div>
                 ))}
@@ -863,7 +863,7 @@ function App() {
                   <p className="mb-1 text-[10px] uppercase tracking-[0.16em] text-zinc-500">Pagina da analizzare</p>
                   <p className="mb-2 text-xs text-zinc-400 leading-snug">
                     {scanResult.pages.length > 1
-                      ? 'Seleziona una pagina per vedere le issue specifiche, lo screenshot con gli overlay e il dettaglio dei problemi di accessibilità.'
+                      ? 'Select a page to see specific issues, the screenshot with overlays, and the detail of accessibility problems.'
                       : 'Scansione su pagina singola — tutte le issue si riferiscono a questa pagina.'}
                   </p>
                   {scanResult.pages.length > 1 && (
@@ -1190,7 +1190,7 @@ function App() {
             </div>
             {!scanResult || !scanResult.readability || scanResult.readability.length === 0 ? (
               <p className="text-sm text-zinc-400">
-                Esegui una scansione per vedere l'analisi di leggibilità.
+                Run a scan to see the readability analysis.
               </p>
             ) : (
               <ReadabilityPanel readability={scanResult.readability} />
@@ -1221,7 +1221,7 @@ function App() {
                 </section>
               ) : (
                 <section className="card">
-                  <p className="text-sm text-zinc-400">Seleziona un errore dalla Dashboard per generare la remediation AI.</p>
+                  <p className="text-sm text-zinc-400">Select an issue from the Dashboard to generate the AI remediation.</p>
                 </section>
               )}
 
@@ -1357,7 +1357,7 @@ function App() {
                 <h1 className="mt-1 text-3xl font-extrabold leading-tight text-zinc-100 md:text-5xl">
                   AccessCheck analizza l&apos;accessibilita
                   <br />
-                  di qualsiasi sito <span className="text-cyan-300">in secondi</span>
+                  of any site <span className="text-cyan-300">in seconds</span>
                 </h1>
                 <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-400 md:text-xl">
                   Incolla un URL e AccessCheck esegue una scansione WCAG 2.1 AA completa, con screenshot annotato,
@@ -1400,7 +1400,7 @@ function App() {
                     </div>
                     <p className="text-xl font-semibold text-zinc-100">Principi POUR</p>
                     <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                      Score diviso per Perceivable, Operable, Understandable e Robust.
+                      Score divided by Perceivable, Operable, Understandable and Robust.
                     </p>
                   </div>
                 </div>
@@ -1412,7 +1412,7 @@ function App() {
                   </div>
                   <div>
                     <p className="text-2xl font-extrabold text-zinc-100">AA + AAA</p>
-                    <p className="text-sm text-zinc-500">Livelli di conformita</p>
+                    <p className="text-sm text-zinc-500">Compliance levels</p>
                   </div>
                   <div>
                     <p className="text-2xl font-extrabold text-zinc-100">100%</p>

@@ -19,9 +19,9 @@ const LEVEL_BG: Record<string, string> = {
   hard: 'bg-rose-900/20 border-rose-700/30',
 }
 const LEVEL_LABEL: Record<string, string> = {
-  easy: 'Facile',
-  medium: 'Medio',
-  hard: 'Difficile',
+  easy: 'Easy',
+  medium: 'Moderateum',
+  hard: 'Difficult',
 }
 
 // ─── Gulpease bar ─────────────────────────────────────────────────────────────
@@ -104,7 +104,7 @@ function BlockCard({
               ) : (
                 <Sparkles className="w-3.5 h-3.5" />
               )}
-              {loading ? 'Elaborazione…' : 'Semplifica con AI'}
+              {loading ? 'Elaborazione…' : 'Simplify with AI'}
             </button>
           )}
           {result && (

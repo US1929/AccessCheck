@@ -1,281 +1,281 @@
-/** Mappa completa traduzioni IT per regole axe-core usate dal progetto. */
-export const AXE_RULE_IT: Record<string, { help: string; description: string }> = {
+/** Complete EN translation map for axe-core rules used in the project. */
+export const AXE_RULE_EN: Record<string, { help: string; description: string }> = {
   accesskeys: {
-    help: 'Uso di accesskey sconsigliato',
+    help: 'accesskeys are not recommended',
     description:
-      'Gli attributi accesskey possono entrare in conflitto con scorciatoie di tastiera e tecnologie assistive. Evita il loro uso salvo casi eccezionali.',
+      'The accesskey attribute can conflict with keyboard shortcuts and assistive technologies. Avoid its use except in exceptional cases.',
   },
   'aria-allowed-attr': {
-    help: 'Attributo ARIA non consentito per questo ruolo',
-    description: 'Alcuni attributi ARIA non sono compatibili con il ruolo dell\'elemento su cui sono applicati.',
+    help: 'ARIA attribute not allowed for this role',
+    description: 'Some ARIA attributes are not compatible with the role of the element they are applied to.',
   },
   'aria-hidden-body': {
-    help: 'aria-hidden applicato al contenuto principale',
+    help: 'aria-hidden applied to main content',
     description:
-      'Non impostare aria-hidden="true" sul body o su contenitori principali, altrimenti il contenuto diventa invisibile agli screen reader.',
+      'Do not set aria-hidden="true" on the body or main containers, otherwise the content becomes invisible to screen readers.',
   },
   'aria-hidden-focus': {
-    help: 'Elemento aria-hidden riceve il focus',
-    description: 'Gli elementi con aria-hidden="true" non devono essere raggiungibili via tastiera.',
+    help: 'aria-hidden element receives focus',
+    description: 'Elements with aria-hidden="true" must not be reachable via keyboard.',
   },
   'aria-label-misuse': {
-    help: 'Uso improprio di aria-label',
+    help: 'Improper use of aria-label',
     description:
-      'aria-label deve essere usato con criterio e non deve sostituire contenuto visibile significativo quando non necessario.',
+      'aria-label must be used judiciously and should not replace meaningful visible content when not necessary.',
   },
   'aria-required-attr': {
-    help: 'Attributi ARIA obbligatori mancanti',
-    description: 'Gli elementi con ruoli ARIA devono includere tutti gli attributi richiesti dalla specifica WAI-ARIA.',
+    help: 'Required ARIA attributes missing',
+    description: 'Elements with ARIA roles must include all attributes required by the WAI-ARIA specification.',
   },
   'aria-required-children': {
-    help: 'Ruolo ARIA senza figli obbligatori',
+    help: 'ARIA role missing required children',
     description:
-      'Alcuni ruoli ARIA richiedono specifici elementi figli. Verifica che la struttura interna rispetti la specifica WAI-ARIA.',
+      'Some ARIA roles require specific child elements. Verify that the internal structure respects the WAI-ARIA specification.',
   },
   'aria-required-parent': {
-    help: 'Ruolo ARIA usato fuori dal contenitore richiesto',
+    help: 'ARIA role used outside required container',
     description:
-      'Alcuni ruoli ARIA devono essere contenuti in specifici ruoli padre. Verifica la gerarchia semantica e inserisci l\'elemento nel contenitore corretto.',
+      'Some ARIA roles must be contained in specific parent roles. Verify the semantic hierarchy and place the element in the correct container.',
   },
   'aria-roles': {
-    help: 'Ruolo ARIA non valido o inesistente',
-    description: 'I valori di role devono essere ruoli ARIA validi come button, dialog, navigation, ecc.',
+    help: 'ARIA role invalid or non-existent',
+    description: 'The values of role must be valid ARIA roles like button, dialog, navigation, etc.',
   },
   'audio-caption': {
-    help: 'Audio senza trascrizione testuale',
-    description: 'I contenuti audio devono avere una trascrizione testuale accessibile.',
+    help: 'Audio without text transcript',
+    description: 'Audio content must have an accessible text transcript.',
   },
   'autocomplete-valid': {
-    help: 'Attributo autocomplete non valido',
-    description: 'L\'attributo autocomplete deve usare valori standard come name, email, tel, street-address.',
+    help: 'Invalid autocomplete attribute',
+    description: 'The autocomplete attribute must use standard values like name, email, tel, street-address.',
   },
   'button-name': {
-    help: 'Pulsante senza nome accessibile',
+    help: 'Button without accessible name',
     description:
-      'I pulsanti devono avere testo visibile, aria-label o aria-labelledby affinche gli screen reader li descrivano.',
+      'Buttons must have visible text, aria-label, or aria-labelledby so that screen readers can describe them.',
   },
   bypass: {
-    help: 'Nessun modo per saltare blocchi ripetuti',
-    description: 'La pagina deve offrire un meccanismo (skip-link o heading) per saltare blocchi di navigazione ripetitivi.',
+    help: 'No way to bypass repeated blocks',
+    description: 'The page must offer a mechanism (skip-link or heading) to skip repetitive navigation blocks.',
   },
   'color-contrast': {
-    help: 'Contrasto colore insufficiente',
+    help: 'Insufficient color contrast',
     description:
-      'Il testo non rispetta la soglia minima di contrasto WCAG: 4.5:1 per testo normale, 3:1 per testo grande.',
+      'The text does not meet the minimum WCAG contrast threshold: 4.5:1 for normal text, 3:1 for large text.',
   },
   'color-contrast-enhanced': {
-    help: 'Contrasto colore insufficiente (livello AAA)',
-    description: 'Il contrasto non raggiunge i requisiti WCAG AAA: 7:1 per testo normale, 4.5:1 per testo grande.',
+    help: 'Insufficient color contrast (AAA level)',
+    description: 'The contrast does not meet the WCAG AAA requirements: 7:1 for normal text, 4.5:1 for large text.',
   },
   'definition-list': {
-    help: 'Lista di definizione non valida',
-    description: 'Gli elementi dt e dd devono essere usati nel contesto di un elemento dl con struttura corretta.',
+    help: 'Invalid definition list',
+    description: 'The dt and dd elements must be used in the context of a dl element with proper structure.',
   },
   'document-title': {
-    help: 'Titolo pagina mancante o vuoto',
-    description: 'Ogni pagina deve avere un title significativo che la identifichi in modo univoco.',
+    help: 'Page title missing or empty',
+    description: 'Every page must have a meaningful title that uniquely identifies it.',
   },
   'duplicate-id': {
-    help: 'ID duplicato nella pagina',
-    description: 'Ogni attributo id deve essere univoco nell\'intero documento HTML.',
+    help: 'Duplicate ID in the page',
+    description: 'Every id attribute must be unique throughout the HTML document.',
   },
   'duplicate-id-active': {
-    help: 'ID duplicato su elemento attivo',
-    description: 'Gli elementi interattivi non devono condividere lo stesso id.',
+    help: 'Duplicate ID on active element',
+    description: 'Interactive elements must not share the same id.',
   },
   'empty-heading': {
-    help: 'Intestazione vuota',
-    description: 'I titoli non devono essere vuoti: rimuovi heading superflui o inserisci testo significativo.',
+    help: 'Empty heading',
+    description: 'Headings must not be empty: remove superfluous headings or insert meaningful text.',
   },
   'focus-order-semantics': {
-    help: 'Ordine del focus non semantico',
-    description: 'L\'ordine di navigazione da tastiera deve corrispondere all\'ordine logico e visivo del contenuto.',
+    help: 'Non-semantic focus order',
+    description: 'The keyboard navigation order must match the logical and visual order of the content.',
   },
   'focusable-disabled': {
-    help: 'Elemento disabilitato ma focalizzabile',
-    description: 'Un controllo disabilitato non dovrebbe ricevere focus da tastiera.',
+    help: 'Disabled element is focusable',
+    description: 'A disabled control should not receive keyboard focus.',
   },
   'form-field-multiple-labels': {
-    help: 'Campo modulo con piu etichette',
-    description: 'Un campo form non dovrebbe avere etichette multiple in conflitto.',
+    help: 'Form field with multiple labels',
+    description: 'A form field should not have conflicting multiple labels.',
   },
   'frame-title': {
-    help: 'Frame o iFrame senza titolo',
-    description: 'Gli elementi frame e iframe devono avere un attributo title descrittivo.',
+    help: 'Frame or iFrame without title',
+    description: 'The frame and iframe elements must have a descriptive title attribute.',
   },
   'heading-order': {
-    help: 'Gerarchia intestazioni non corretta',
-    description: 'I titoli (h1-h6) devono seguire un ordine gerarchico logico senza salti immotivati.',
+    help: 'Incorrect heading hierarchy',
+    description: 'Headings (h1-h6) must follow a logical hierarchical order without unjustified jumps.',
   },
   'html-has-lang': {
-    help: 'Lingua della pagina non dichiarata',
-    description: 'L\'elemento html deve avere un attributo lang (es. lang="it").',
+    help: 'Page language not declared',
+    description: 'The html element must have a lang attribute (e.g., lang="en").',
   },
   'html-lang': {
-    help: 'Lingua della pagina non dichiarata',
-    description: 'L\'elemento html deve avere un attributo lang (es. lang="it").',
+    help: 'Page language not declared',
+    description: 'The html element must have a lang attribute (e.g., lang="en").',
   },
   'html-lang-valid': {
-    help: 'Codice lingua non valido',
-    description: 'Il valore di lang deve essere un codice BCP 47 valido (es. it, en, fr).',
+    help: 'Invalid language code',
+    description: 'The lang value must be a valid BCP 47 code (e.g., en, it, fr).',
   },
   'identical-links-same-purpose': {
-    help: 'Link identici con scopi incoerenti',
+    help: 'Identical links with inconsistent purposes',
     description:
-      'Link con lo stesso testo dovrebbero portare alla stessa destinazione o avere etichette diverse per evitare ambiguita.',
+      'Links with the same text should lead to the same destination or have different labels to avoid ambiguity.',
   },
   'image-alt': {
-    help: 'Immagini senza testo alternativo',
-    description: 'Le immagini informative devono avere un attributo alt significativo.',
+    help: 'Images without alternative text',
+    description: 'Informative images must have a meaningful alt attribute.',
   },
   'input-button-name': {
-    help: 'Input pulsante senza nome accessibile',
-    description: 'Gli input di tipo button/submit/reset devono avere value o aria-label descrittivo.',
+    help: 'Button input without accessible name',
+    description: 'Input elements of type button/submit/reset must have a descriptive value or aria-label.',
   },
   'input-image-alt': {
-    help: 'Input immagine senza alt',
-    description: 'Gli input type="image" devono avere un alt descrittivo.',
+    help: 'Image input without alt',
+    description: 'Input type="image" elements must have a descriptive alt attribute.',
   },
   keyboard: {
-    help: 'Funzionalita non raggiungibile da tastiera',
-    description: 'Tutte le funzionalita interattive devono essere utilizzabili con la sola tastiera.',
+    help: 'Functionality not reachable by keyboard',
+    description: 'All interactive functionality must be usable with the keyboard alone.',
   },
   label: {
-    help: 'Campo modulo senza etichetta associata',
-    description: 'Ogni campo input/select/textarea deve avere una label associata o un nome accessibile equivalente.',
+    help: 'Form field without associated label',
+    description: 'Every input/select/textarea field must have an associated label or an equivalent accessible name.',
   },
   'landmark-no-duplicate-main': {
-    help: 'Landmark main duplicato',
-    description: 'La pagina non deve avere landmark main duplicati.',
+    help: 'Duplicate main landmark',
+    description: 'The page must not have duplicate main landmarks.',
   },
   'landmark-one-main': {
-    help: 'Manca il landmark principale main',
-    description: 'La pagina deve avere esattamente un main (o role="main").',
+    help: 'Missing main landmark',
+    description: 'The page must have exactly one main element (or role="main").',
   },
   'link-name': {
-    help: 'Link senza testo descrittivo',
-    description: 'Il testo del link deve descrivere la destinazione in modo comprensibile.',
+    help: 'Link without descriptive text',
+    description: 'The link text must describe the destination in a comprehensible way.',
   },
   list: {
-    help: 'Struttura lista HTML non valida',
-    description: 'Gli elementi li devono essere figli diretti di ul o ol.',
+    help: 'Invalid HTML list structure',
+    description: 'The li elements must be direct children of ul or ol.',
   },
   listitem: {
-    help: 'Elemento lista fuori contesto',
-    description: 'Gli elementi li/dt/dd devono essere usati nel contesto semantico corretto.',
+    help: 'List item out of context',
+    description: 'The li/dt/dd elements must be used in the correct semantic context.',
   },
   'meta-refresh': {
-    help: 'Refresh automatico della pagina',
-    description: 'Il meta refresh automatico puo disorientare utenti con disabilita cognitive o screen reader.',
+    help: 'Automatic page refresh',
+    description: 'Automatic meta refresh can disorient users with cognitive disabilities or screen readers.',
   },
   'meta-viewport': {
-    help: 'Viewport mobile non accessibile',
-    description: 'Evita impostazioni viewport che impediscono zoom o ridimensionamento del contenuto.',
+    help: 'Inaccessible mobile viewport',
+    description: 'Avoid viewport settings that prevent zooming or resizing of content.',
   },
   'object-alt': {
-    help: 'Elemento object senza alternativa testuale',
-    description: 'Gli elementi object devono avere contenuto alternativo accessibile.',
+    help: 'Object element without textual alternative',
+    description: 'Object elements must have accessible alternative content.',
   },
   'page-has-heading-one': {
-    help: 'Manca il titolo principale h1',
-    description: 'La pagina dovrebbe avere un heading principale h1 chiaro e descrittivo.',
+    help: 'Missing main heading h1',
+    description: 'The page should have a clear and descriptive main heading h1.',
   },
   'presentational-role-conflict': {
-    help: 'Conflitto con ruolo presentazionale',
-    description: 'Un ruolo presentazionale non deve entrare in conflitto con semantica nativa o contenuti interattivi.',
+    help: 'Conflict with presentational role',
+    description: 'A presentational role must not conflict with native semantics or interactive content.',
   },
   region: {
-    help: 'Contenuto fuori da landmark HTML',
-    description: 'Il contenuto significativo dovrebbe essere racchiuso in landmark semantici come main/nav/header/footer.',
+    help: 'Content outside HTML landmark',
+    description: 'Meaningful content should be enclosed in semantic landmarks like main/nav/header/footer.',
   },
   'role-img-alt': {
-    help: 'Elemento role="img" senza nome accessibile',
-    description: 'Gli elementi con role="img" devono avere un nome accessibile (aria-label/aria-labelledby).',
+    help: 'role="img" element without accessible name',
+    description: 'Elements with role="img" must have an accessible name (aria-label/aria-labelledby).',
   },
   'scope-attr-valid': {
-    help: 'Attributo scope non valido',
-    description: 'L\'attributo scope su th deve avere valori validi e coerenti con la struttura tabellare.',
+    help: 'Invalid scope attribute',
+    description: 'The scope attribute on th must have valid values consistent with the tabular structure.',
   },
   'scrollable-region-focusable': {
-    help: 'Area scorrevole non focalizzabile',
-    description: 'Le regioni con scroll devono poter ricevere focus e essere navigabili da tastiera.',
+    help: 'Scrollable area not focusable',
+    description: 'Scrollable regions must be able to receive focus and be reachable by keyboard.',
   },
   'select-name': {
-    help: 'Select senza etichetta',
-    description: 'Gli elementi select devono avere una label associata o un nome accessibile equivalente.',
+    help: 'Select without label',
+    description: 'Select elements must have an associated label or an equivalent accessible name.',
   },
   'svg-img-alt': {
-    help: 'SVG informativa senza nome accessibile',
-    description: 'Le immagini SVG informative devono avere titolo/descrizione accessibile o attributi ARIA equivalenti.',
+    help: 'Informative SVG without accessible name',
+    description: 'Informative SVG images must have accessible title/description or equivalent ARIA attributes.',
   },
   tabindex: {
-    help: 'Uso scorretto di tabindex',
-    description: 'Evita tabindex positivi: alterano l\'ordine naturale di navigazione da tastiera.',
+    help: 'Incorrect use of tabindex',
+    description: 'Avoid positive tabindex: they alter the natural order of keyboard navigation.',
   },
   'target-size': {
-    help: 'Area cliccabile troppo piccola',
-    description: 'I target interattivi dovrebbero essere almeno 24x24 px (meglio 44x44 px).',
+    help: 'Clickable area too small',
+    description: 'Interactive targets should be at least 24x24 px (ideally 44x44 px).',
   },
   'target-size-enhanced': {
-    help: 'Area cliccabile troppo piccola (criterio avanzato)',
-    description: 'Per migliore usabilita touch e motoria, aumenta la dimensione dei controlli verso 44x44 px o superiore.',
+    help: 'Clickable area too small (enhanced criterion)',
+    description: 'For better touch and motor usability, increase the size of controls to 44x44 px or higher.',
   },
   'td-headers-attr': {
-    help: 'headers nelle celle tabella non validi',
-    description: 'L\'attributo headers delle celle deve riferire id esistenti di intestazioni.',
+    help: 'Invalid headers in table cells',
+    description: 'The headers attribute of cells must reference existing heading ids.',
   },
   'th-has-data-cells': {
-    help: 'Intestazione tabella senza celle dati associate',
-    description: 'Le intestazioni th devono avere almeno una cella dati associata.',
+    help: 'Table header without associated data cells',
+    description: 'Header th elements must have at least one associated data cell.',
   },
   'valid-lang': {
-    help: 'Codice lingua non valido',
-    description: 'Il valore di lang deve essere un codice BCP 47 valido.',
+    help: 'Invalid language code',
+    description: 'The lang value must be a valid BCP 47 code.',
   },
   'video-caption': {
-    help: 'Video senza sottotitoli',
-    description: 'I video devono avere sottotitoli sincronizzati per utenti non udenti.',
+    help: 'Video without subtitles',
+    description: 'Videos must have synchronized subtitles for deaf users.',
   },
   'skip-link': {
-    help: 'Manca il link salta al contenuto',
-    description: 'La pagina dovrebbe offrire un meccanismo per saltare la navigazione ripetuta.',
+    help: 'Missing skip to content link',
+    description: 'The page should offer a mechanism to skip repeated navigation.',
   },
   'duplicate-id-aria': {
-    help: 'ID referenziato da ARIA non univoco',
-    description: 'Gli ID usati da aria-labelledby/aria-describedby devono essere univoci.',
+    help: 'ID referenced by ARIA is not unique',
+    description: 'IDs used by aria-labelledby/aria-describedby must be unique.',
   },
   'aria-valid-attr': {
-    help: 'Attributo ARIA con valore non valido',
-    description: 'Gli attributi aria-* devono rispettare valori previsti dalla specifica.',
+    help: 'ARIA attribute with invalid value',
+    description: 'aria-* attributes must adhere to values defined by the specification.',
   },
   'aria-input-field-name': {
-    help: 'I campi input ARIA devono avere un nome accessibile',
-    description: 'Assicurati che ogni campo input ARIA abbia un nome accessibile (ad esempio tramite aria-label, aria-labelledby o testo associato).',
+    help: 'ARIA input fields must have an accessible name',
+    description: 'Ensure every ARIA input field has an accessible name (e.g., via aria-label, aria-labelledby, or associated text).',
   },
 }
 
-const HELP_FALLBACK_IT: Record<string, string> = {
+const HELP_FALLBACK_EN: Record<string, string> = {
   'Certain ARIA roles must be contained by particular parents':
-    'Alcuni ruoli ARIA devono essere contenuti in specifici elementi padre.',
+    'Certain ARIA roles must be contained by particular parents',
   'ARIA input fields must have an accessible name':
-    'I campi input ARIA devono avere un nome accessibile',
+    'ARIA input fields must have an accessible name',
 }
 
-const DESCRIPTION_FALLBACK_IT: Record<string, string> = {
+const DESCRIPTION_FALLBACK_EN: Record<string, string> = {
   'Ensure elements with an ARIA role that require parent roles are contained by them':
-    'Assicurati che gli elementi con un ruolo ARIA che richiede un ruolo padre siano contenuti nei relativi elementi padre.',
+    'Ensure elements with an ARIA role that require parent roles are contained by them.',
   'Ensure every ARIA input field has an accessible name':
-    'Assicurati che ogni campo input ARIA abbia un nome accessibile.',
+    'Ensure every ARIA input field has an accessible name.',
 }
 
-/** Restituisce la traduzione italiana dell'help, o il testo originale come fallback. */
+/** Returns the English translation of the help, or the original text as fallback. */
 export function translateHelp(ruleId: string, fallback: string): string {
-  if (AXE_RULE_IT[ruleId]?.help) return AXE_RULE_IT[ruleId].help
-  return HELP_FALLBACK_IT[fallback] ?? fallback
+  if (AXE_RULE_EN[ruleId]?.help) return AXE_RULE_EN[ruleId].help
+  return HELP_FALLBACK_EN[fallback] ?? fallback
 }
 
-/** Restituisce la descrizione italiana dettagliata, o il testo originale come fallback. */
+/** Returns the detailed English description, or the original text as fallback. */
 export function translateDescription(ruleId: string, fallback: string): string {
-  if (AXE_RULE_IT[ruleId]?.description) return AXE_RULE_IT[ruleId].description
-  return DESCRIPTION_FALLBACK_IT[fallback] ?? fallback
+  if (AXE_RULE_EN[ruleId]?.description) return AXE_RULE_EN[ruleId].description
+  return DESCRIPTION_FALLBACK_EN[fallback] ?? fallback
 }

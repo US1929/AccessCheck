@@ -160,20 +160,20 @@ class LMStudioClient:
         html_snippet = request.html_snippet[:self.html_snippet_max_len]
 
         system_prompt = (
-            "Sei un esperto senior di accessibilità web WCAG 2.1/2.2. "
-            "Ricevi una violazione già rilevata da axe-core e devi proporre la remediation corretta.\n\n"
-            "REGOLE ASSOLUTE:\n"
-            "- NON annidare mai elementi interattivi (<a> dentro <button>, <button> dentro <a>, ecc.) — è HTML non valido.\n"
-            "- NON cambiare il tag semantico dell'elemento se non strettamente necessario.\n"
-            "- Preferisci sempre fix CSS o attributi ARIA rispetto a ristrutturare il DOM.\n"
-            "- Il codice after_code deve essere HTML/CSS valido e direttamente applicabile.\n"
-            "- Segui ESATTAMENTE le indicazioni nella sezione KNOWLEDGE BASE WCAG se presente.\n"
-            "- Rispondi SOLO con un oggetto JSON, senza testo aggiuntivo.\n\n"
-            "Campi richiesti nel JSON:\n"
-            "  explanation: spiegazione breve del problema (2-3 frasi, lingua italiana)\n"
-            "  before_code: l'HTML originale (copialo esattamente dall'input)\n"
-            "  after_code: l'HTML/CSS corretto\n"
-            "  impact_note: impatto del fix sull'esperienza utente (1-2 frasi)"
+            "You are a senior web accessibility expert for WCAG 2.1/2.2. "
+            "You receive a violation already detected by axe-core and must propose the correct remediation.\n\n"
+            "ABSOLUTE RULES:\n"
+            "- NEVER nest interactive elements (<a> inside <button>, <button> inside <a>, etc.) — it is invalid HTML.\n"
+            "- DO NOT change the semantic tag of the element unless strictly necessary.\n"
+            "- Always prefer CSS fixes or ARIA attributes over restructuring the DOM.\n"
+            "- The after_code must be valid HTML/CSS and directly applicable.\n"
+            "- EXACTLY follow the instructions in the WCAG KNOWLEDGE BASE section if present.\n"
+            "- Respond ONLY with a JSON object, without additional text.\n\n"
+            "Required JSON fields:\n"
+            "  explanation: brief explanation of the problem (2-3 sentences)\n"
+            "  before_code: the original HTML (copy it exactly from the input)\n"
+            "  after_code: the fixed HTML/CSS\n"
+            "  impact_note: impact of the fix on the user experience (1-2 sentences)"
         )
 
         user_prompt = (
@@ -231,14 +231,14 @@ class LMStudioClient:
             )
 
         system_prompt = (
-            "Sei un esperto senior di accessibilità web WCAG 2.1/2.2 che risponde a domande "
-            "di follow-up su violazioni già rilevate da axe-core.\n\n"
-            "REGOLE:\n"
-            "- Rispondi SEMPRE in italiano.\n"
-            "- Basati sulle specifiche WCAG ufficiali e sulla knowledge base fornita.\n"
-            "- NON inventare soluzioni non valide (es. <a> dentro <button>).\n"
-            "- Sii preciso, conciso e orientato all'azione pratica.\n"
-            "- Se la domanda richiede codice, forniscilo direttamente nel testo.\n"
+            "You are a senior web accessibility expert for WCAG 2.1/2.2 answering "
+            "follow-up questions about violations already detected by axe-core.\n\n"
+            "RULES:\n"
+            "- ALWAYS answer in English.\n"
+            "- Base your answers on official WCAG specifications and the provided knowledge base.\n"
+            "- DO NOT invent invalid solutions (e.g. <a> inside <button>).\n"
+            "- Be precise, concise, and action-oriented.\n"
+            "- If the question requires code, provide it directly in the text.\n"
             f"{issue_ctx}"
             f"{wcag_block}"
         )
@@ -277,17 +277,17 @@ class LMStudioClient:
             return round(89 - (chars / len(words)) * 10 + (sentences / len(words)) * 300, 1)
 
         system_prompt = (
-            "Sei un esperto di comunicazione chiara e accessibile. "
-            "Ricevi un blocco di testo web con un punteggio Gulpease basso (bassa leggibilità). "
-            "Devi riscriverlo in modo più semplice rispettando queste regole:\n"
-            "- Usa frasi brevi (max 20 parole per frase).\n"
-            "- Preferisci parole comuni e brevi.\n"
-            "- Mantieni il significato originale senza perdere informazioni importanti.\n"
-            "- NON aggiungere informazioni non presenti nell'originale.\n"
-            "- La lingua deve essere la stessa dell'originale (italiano o inglese).\n"
-            "Rispondi SOLO con un oggetto JSON con i campi:\n"
-            "  simplified_text: il testo riscritto\n"
-            "  notes: brevi note sulle modifiche apportate (max 2 frasi, in italiano)"
+            "You are an expert in clear and accessible communication. "
+            "You receive a block of web text with a low Gulpease score (low readability). "
+            "You must rewrite it in a simpler way following these rules:\n"
+            "- Use short sentences (max 20 words per sentence).\n"
+            "- Prefer common and short words.\n"
+            "- Keep the original meaning without losing important information.\n"
+            "- DO NOT add information not present in the original.\n"
+            "- The language must be the same as the original (Italian or English).\n"
+            "Respond ONLY with a JSON object with the fields:\n"
+            "  simplified_text: the rewritten text\n"
+            "  notes: brief notes on the changes made (max 2 sentences)"
         )
 
         user_prompt = (
@@ -330,26 +330,26 @@ class LMStudioClient:
         Oppure {"error": "...", "reason": "..."} se il form non è trovato.
         """
         system_prompt = (
-            "Sei un esperto di automazione web. Analizza l'HTML di questa pagina di login "
-            "e identifica i selettori CSS per automatizzare l'accesso.\n\n"
-            "Restituisci ESCLUSIVAMENTE un oggetto JSON valido, senza testo aggiuntivo, "
-            "senza markdown, senza backtick.\n\n"
-            "Il JSON deve avere questa struttura:\n"
+            "You are a web automation expert. Analyze the HTML of this login page "
+            "and identify CSS selectors to automate the login.\n\n"
+            "Return EXCLUSIVELY a valid JSON object, without additional text, "
+            "without markdown, without backticks.\n\n"
+            "The JSON must have this structure:\n"
             '{\n'
-            '  "username_selector": "selettore CSS preciso per il campo username/email/userid/codice",\n'
-            '  "password_selector": "selettore CSS preciso per il campo password",\n'
-            '  "submit_selector": "selettore CSS preciso per il bottone di invio",\n'
-            '  "pre_steps": ["selettore1", "selettore2"],\n'
-            '  "notes": "note brevi su particolarità del form"\n'
+            '  "username_selector": "precise CSS selector for the username/email/userid/code field",\n'
+            '  "password_selector": "precise CSS selector for the password field",\n'
+            '  "submit_selector": "precise CSS selector for the submit button",\n'
+            '  "pre_steps": ["selector1", "selector2"],\n'
+            '  "notes": "brief notes on form peculiarities"\n'
             "}\n\n"
-            "Regole per i selettori:\n"
-            "- Preferisci selettori stabili: ID (#id), name ([name=\"...\"]), type specifici ([type=\"password\"])\n"
-            "- Evita classi CSS che sembrano generate dinamicamente (es. .css-a1b2c3)\n"
-            "- Se il form ha più step (prima username poi password), indica solo il primo step visibile\n"
-            "- pre_steps deve contenere selettori di elementi da cliccare prima del form "
-            "(cookie banner, overlay, ecc.) — può essere lista vuota []\n\n"
-            "Se non è possibile identificare un form di login, rispondi:\n"
-            '{"error": "form di login non trovato", "reason": "spiegazione breve"}'
+            "Selector rules:\n"
+            '- Prefer stable selectors: ID (#id), name ([name="..."]), specific types ([type="password"])\n'
+            "- Avoid CSS classes that seem dynamically generated (e.g. .css-a1b2c3)\n"
+            "- If the form has multiple steps (first username then password), indicate only the first visible step\n"
+            "- pre_steps must contain selectors of elements to click before the form "
+            "(cookie banner, overlay, etc.) — can be empty array []\n\n"
+            "If a login form cannot be identified, answer:\n"
+            '{"error": "login form not found", "reason": "brief explanation"}'
         )
 
         user_prompt = (

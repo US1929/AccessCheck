@@ -11,10 +11,10 @@ interface IssueTableProps {
 }
 
 function impactLabel(value: Issue['impact']) {
-  if (value === 'critical') return 'Critico'
-  if (value === 'serious') return 'Grave'
-  if (value === 'moderate') return 'Medio'
-  return 'Minore'
+  if (value === 'critical') return 'Critical'
+  if (value === 'serious') return 'Serious'
+  if (value === 'moderate') return 'Moderateum'
+  return 'Minor'
 }
 
 const impactBadgeStyle: Record<Issue['impact'], string> = {
@@ -82,7 +82,7 @@ export function IssueTable({
             <tr className="border-b border-zinc-700/70 text-xs uppercase tracking-[0.15em] text-zinc-500">
               <th className="pb-3">Rule / Descrizione</th>
               <th className="pb-3">Pagina</th>
-              <th className="pb-3">Impatto</th>
+              <th className="pb-3">Impact</th>
               <th className="pb-3">Principio</th>
               <th className="pb-3">Selettore</th>
               <th className="pb-3 text-right">Azione</th>

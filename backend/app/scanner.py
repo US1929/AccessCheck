@@ -299,8 +299,8 @@ async def perform_login(
 
     if not user_filled or not pass_filled:
         raise RuntimeError(
-            "Login automatico non riuscito: impossibile rilevare i campi username/password. "
-            "Prova a indicare login_url corretto o usa una pagina login standard."
+            "Auto-login failed: could not detect username/password fields. "
+            "Try providing the correct login_url or use a standard login page."
         )
 
     clicked = await _click_first(page, [s for s in submit_selectors if s])
@@ -428,7 +428,7 @@ async def _restore_session(browser, session_key_url: str, verify_url: str) -> tu
 
         if _url_looks_like_login(current):
             # Sessione scaduta
-            logger.info("Sessione scaduta per %s — eseguo login fresco", verify_url)
+            logger.info("Session expired for %s — performing fresh login", verify_url)
             await context.close()
             session_file.unlink(missing_ok=True)
             return None
@@ -511,7 +511,7 @@ async def capture_manual_session(url: str, login_url: str | None = None, timeout
         page = context.pages[0] if context.pages else await context.new_page()
         await navigate_with_fallback(page, target)
 
-        logger.info("Login manuale assistito avviato su: %s", target)
+        logger.info("Assisted manual login started on: %s", target)
         started = asyncio.get_running_loop().time()
 
         min_wait_seconds = 20
@@ -554,8 +554,8 @@ async def capture_manual_session(url: str, login_url: str | None = None, timeout
                     }
 
             raise RuntimeError(
-                "Timeout login manuale: sessione non rilevata entro il tempo massimo. "
-                "Completa il login e riprova."
+                "Manual login timeout: session not detected within the maximum time. "
+                "Complete the login and try again."
             )
         finally:
             await context.close()
@@ -565,7 +565,7 @@ async def confirm_session_from_profile(url: str, login_url: str | None = None) -
     """Forza il salvataggio sessione dal profilo persistente gia autenticato."""
     profile_dir = _profile_dir_for_url(url)
     if not profile_dir.exists():
-        raise RuntimeError("Profilo browser non trovato. Avvia prima il login manuale assistito.")
+        raise RuntimeError("Browser profile not found. Start the assisted manual login first.")
 
     session_keys = [url]
     if login_url and _normalize_url(login_url) != _normalize_url(url):
@@ -587,13 +587,13 @@ async def confirm_session_from_profile(url: str, login_url: str | None = None) -
         if _url_looks_like_login(page.url):
             await context.close()
             raise RuntimeError(
-                "Sessione non autenticata: sei ancora su pagina login. Completa login/OTP e riprova."
+                "Unauthenticated session: you are still on the login page. Complete login/OTP and try again."
             )
 
         state = await context.storage_state()
         if not _has_persistent_auth_state(state):
             await context.close()
-            raise RuntimeError("Nessun cookie/localStorage di autenticazione rilevato nel profilo.")
+            raise RuntimeError("No authentication cookie/localStorage detected in profile.")
 
         for key in session_keys:
             await _save_session(context, key)
@@ -639,7 +639,7 @@ async def open_manual_login_browser(url: str, login_url: str | None = None) -> d
         "login_url": login_url,
         "profile_dir": profile_key,
     }
-    logger.info("Browser login manuale aperto. session_id=%s url=%s", session_id, target)
+    logger.info("Manual login browser opened. session_id=%s url=%s", session_id, target)
     return {"session_id": session_id, "opened_url": page.url}
 
 
@@ -659,16 +659,16 @@ async def confirm_manual_login_browser(session_id: str) -> dict[str, Any]:
     open_pages = [p for p in context.pages if not p.is_closed()]
     if not open_pages:
         await _cleanup_manual_login_handle(session_id)
-        raise RuntimeError("Browser manuale chiuso prima della conferma. Riapri il login manuale.")
+        raise RuntimeError("Manual browser closed before confirmation. Reopen manual login.")
 
     active_page = open_pages[-1]
     current_url = active_page.url
     if _url_looks_like_login(current_url) or await _page_has_keyword(active_page, _OTP_DOM_KEYWORDS):
-        raise RuntimeError("Login non ancora completato. Completa accesso/OTP e ripremi conferma.")
+        raise RuntimeError("Login not completed yet. Complete login/OTP and press confirm again.")
 
     state = await context.storage_state()
     if not _has_persistent_auth_state(state):
-        raise RuntimeError("Nessun cookie/localStorage di autenticazione rilevato. Login non completo.")
+        raise RuntimeError("No authentication cookie/localStorage detected. Login not complete.")
 
     for key in session_keys:
         await _save_session(context, key)
@@ -715,7 +715,7 @@ async def auto_login(
     if await _page_has_keyword(page, _CAPTCHA_DOM_KEYWORDS):
         raise RuntimeError(
             "Il sito usa CAPTCHA — accesso automatico non possibile. "
-            "Esegui la scansione manualmente dopo aver effettuato il login nel browser."
+            "Run the scan manually after logging in the browser."
         )
 
     # ── Estrai HTML del form (max 4000 char) ────────────────────────────────
@@ -738,10 +738,10 @@ async def auto_login(
     )
 
     if not form_html.strip():
-        raise RuntimeError("Impossibile estrarre il DOM del form di login dalla pagina.")
+        raise RuntimeError("Unable to extract the login form DOM from the page.")
 
     # ── Chiamata LLM per identificare selettori ──────────────────────────────
-    logger.info("Analisi form di login con LLM per: %s", target)
+    logger.info("Login form analysis with LLM for: %s", target)
     try:
         llm_result = await lm_client.analyze_login_form(form_html, page.url)
     except Exception as exc:
@@ -749,7 +749,7 @@ async def auto_login(
 
     if "error" in llm_result:
         raise RuntimeError(
-            f"Form di login non trovato dal LLM: {llm_result.get('reason', llm_result.get('error', ''))}"
+            f"Login form not found by LLM: {llm_result.get('reason', llm_result.get('error', ''))}"
         )
 
     username_sel = llm_result.get("username_selector", "")
@@ -843,7 +843,7 @@ async def auto_login(
     # CAPTCHA post-submit (es. Cloudflare challenge)
     if await _page_has_keyword(page, _CAPTCHA_DOM_KEYWORDS):
         raise RuntimeError(
-            "Il sito ha presentato un CAPTCHA dopo il tentativo di login — "
+            "The site presented a CAPTCHA after the login attempt — "
             "accesso automatico non possibile."
         )
 
@@ -851,7 +851,7 @@ async def auto_login(
     if await _page_has_keyword(page, _OTP_DOM_KEYWORDS):
         raise RuntimeError(
             "Il sito richiede autenticazione a due fattori — non supportata automaticamente. "
-            "Esegui il login manualmente e poi avvia la scansione."
+            "Log in manually and then start the scan."
         )
 
     # URL ancora sulla pagina di login → fallimento
@@ -859,10 +859,10 @@ async def auto_login(
         error_msg = await _find_login_error_message(page)
         detail = f" Messaggio sito: {error_msg}" if error_msg else ""
         raise RuntimeError(
-            f"Login fallito — il browser è ancora sulla pagina di login.{detail}"
+            f"Login failed — the browser is still on the login page.{detail}"
         )
 
-    logger.info("Login completato con successo, URL: %s", page.url)
+    logger.info("Login successfully completed, URL: %s", page.url)
 
     # Se la pagina di login era diversa dall'URL target, naviga sul target
     if login_url and _normalize_url(login_url) != _normalize_url(url):
@@ -1176,7 +1176,7 @@ async def scan_current_page(
             )
         except Exception as exc:
             raise RuntimeError(
-                "Caricamento axe-core fallito o in timeout. Controlla connettivita esterna del backend."
+                "Axe-core loading failed or timed out. Check external backend connectivity."
             ) from exc
 
     try:
@@ -1397,8 +1397,8 @@ async def run_accessibility_scan(scan_options: dict, progress_callback=None, lm_
             if username and password:
                 if not lm_client:
                     raise RuntimeError(
-                        "Login automatico richiesto ma client AI non disponibile. "
-                        "Usa il login manuale assistito dal pulsante Login oppure avvia LM Studio."
+                        "Auto-login requested but AI client not available. "
+                        "Use assisted manual login from the Login button or start LM Studio."
                     )
                 try:
                     await auto_login(page, url, login_url, username, password, lm_client)
@@ -1406,16 +1406,16 @@ async def run_accessibility_scan(scan_options: dict, progress_callback=None, lm_
                         await _save_session(context, session_key)
                 except Exception as exc:
                     raise RuntimeError(
-                        f"Login automatico non riuscito: {exc}. "
-                        "Alternativa consigliata: usa il login manuale assistito nella UI e poi riesegui la scansione."
+                        f"Auto-login failed: {exc}. "
+                        "Recommended alternative: use assisted manual login in the UI and then re-run the scan."
                     ) from exc
             else:
                 # Nessun login richiesto — naviga direttamente
                 await navigate_with_fallback(page, url)
                 if _url_looks_like_login(page.url):
                     raise RuntimeError(
-                        "La pagina risulta protetta da login e non esiste una sessione salvata. "
-                        "Apri la sezione Login e usa il login manuale assistito, poi riesegui la scansione."
+                        "The page is protected by login and no saved session exists. "
+                        "Open the Login section and use assisted manual login, then re-run the scan."
                     )
         else:
             # Sessione ripristinata — aggiorna progress
@@ -1436,8 +1436,8 @@ async def run_accessibility_scan(scan_options: dict, progress_callback=None, lm_
             await navigate_with_fallback(page, url)
             if _url_looks_like_login(page.url):
                 raise RuntimeError(
-                    "Sessione autenticata non valida per il target: il sito reindirizza ancora al login. "
-                    "Riapri login manuale, completa OTP e premi conferma sessione prima di rieseguire."
+                    "Authenticated session not valid for target: the site still redirects to login. "
+                    "Reopen manual login, complete OTP and press confirm session before re-running."
                 )
 
         queue = deque([(url, 0)])

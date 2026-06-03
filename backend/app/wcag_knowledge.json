@@ -1,0 +1,562 @@
+{
+  "image-alt": {
+    "wcag": "1.1.1 Non-text Content",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H37 – Using alt attributes on img elements",
+    "fix": "Aggiungi un attributo alt descrittivo e contestuale. Per immagini decorative usa alt=\"\".",
+    "anti_patterns": ["Usare alt uguale al nome del file (es. alt=\"foto1.jpg\")", "Ripetere nel alt il testo già presente nel titolo o caption", "Omettere alt completamente"],
+    "before": "<img src=\"hero.jpg\">",
+    "after": "<img src=\"hero.jpg\" alt=\"Team al lavoro su un progetto digitale\">"
+  },
+  "input-image-alt": {
+    "wcag": "1.1.1 Non-text Content",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H36 – Using alt attributes on images used as submit buttons",
+    "fix": "Aggiungi alt all'elemento <input type='image'>. Il testo deve descrivere l'azione del bottone, non l'immagine.",
+    "anti_patterns": ["Cambiare type='image' in type='submit'", "Usare alt vuoto su un input che ha funzione di bottone"],
+    "before": "<input type=\"image\" src=\"/img/pixel_trasp.gif\" width=\"0\" height=\"0\">",
+    "after": "<input type=\"image\" src=\"/img/pixel_trasp.gif\" width=\"0\" height=\"0\" alt=\"\">\n<!-- Se decorativa/tracking pixel usa alt=\"\", se è un vero bottone descrivi l'azione -->"
+  },
+  "color-contrast": {
+    "wcag": "1.4.3 Contrast (Minimum)",
+    "level": "AA",
+    "principle": "Perceivable",
+    "technique": "G18 – Ensuring that a contrast ratio of at least 4.5:1 exists",
+    "fix": "Modifica il colore del testo o dello sfondo fino a raggiungere contrasto ≥ 4.5:1 (testo normale) o ≥ 3:1 (testo ≥ 18pt o 14pt bold). Usa strumenti come WebAIM Contrast Checker per verificare.",
+    "anti_patterns": ["Abbassare il font size per ovviare al contrasto insufficiente", "Usare solo colore per comunicare significato"],
+    "before": "<p style=\"color: #aaa; background: #fff;\">Testo con basso contrasto</p>",
+    "after": "<p style=\"color: #595959; background: #fff;\">Testo con contrasto 7:1</p>"
+  },
+  "color-contrast-enhanced": {
+    "wcag": "1.4.6 Contrast (Enhanced)",
+    "level": "AAA",
+    "principle": "Perceivable",
+    "technique": "G17 – Ensuring that a contrast ratio of at least 7:1 exists",
+    "fix": "Contrasto ≥ 7:1 per testo normale, ≥ 4.5:1 per testo grande. Valore AAA — desiderabile ma non obbligatorio.",
+    "anti_patterns": ["Ignorare completamente il requisito AAA se il prodotto mira all'inclusività totale"],
+    "before": "<p style=\"color: #767676; background: #fff;\">Testo</p>",
+    "after": "<p style=\"color: #4a4a4a; background: #fff;\">Testo (contrasto 7.2:1)</p>"
+  },
+  "html-has-lang": {
+    "wcag": "3.1.1 Language of Page",
+    "level": "A",
+    "principle": "Understandable",
+    "technique": "H57 – Using the language attribute on the HTML element",
+    "fix": "Aggiungi l'attributo lang al tag <html> con il codice BCP47 corretto (es. 'it', 'en', 'fr').",
+    "anti_patterns": ["Usare un codice lingua non valido", "Usare il nome esteso invece del codice (es. lang='italiano')"],
+    "before": "<html>",
+    "after": "<html lang=\"it\">"
+  },
+  "html-lang-valid": {
+    "wcag": "3.1.1 Language of Page",
+    "level": "A",
+    "principle": "Understandable",
+    "technique": "H57 – Using language attribute with valid BCP47 value",
+    "fix": "Correggi il valore lang con un codice BCP47 valido. Usa 'it' per italiano, 'en' per inglese, 'fr' per francese ecc.",
+    "anti_patterns": ["lang='italian'", "lang='ITA'", "lang='ita'"],
+    "before": "<html lang=\"italian\">",
+    "after": "<html lang=\"it\">"
+  },
+  "label": {
+    "wcag": "1.3.1 Info and Relationships / 4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Perceivable/Robust",
+    "technique": "H44 – Using label elements to associate text labels with form controls",
+    "fix": "Associa ogni input a una <label> tramite for/id, oppure usa aria-label o aria-labelledby. Non rimuovere l'input.",
+    "anti_patterns": ["Usare solo il placeholder come label (scompare durante la digitazione)", "Creare una label non collegata al campo", "Mettere il testo in un <p> o <span> vicino senza associazione semantica"],
+    "before": "<input type=\"text\" placeholder=\"Email\">",
+    "after": "<label for=\"email\">Email</label>\n<input id=\"email\" type=\"email\" placeholder=\"nome@esempio.it\" autocomplete=\"email\">"
+  },
+  "link-name": {
+    "wcag": "4.1.2 Name, Role, Value / 2.4.4 Link Purpose",
+    "level": "A",
+    "principle": "Robust/Operable",
+    "technique": "H30 – Providing link text that describes the purpose of a link",
+    "fix": "Fornisci testo visibile significativo oppure aggiungi aria-label o aria-labelledby. Non cambiare il tag <a>.",
+    "anti_patterns": ["Testo generico come 'Clicca qui' o 'Leggi di più' senza contesto", "Link composti solo da icone senza testo alternativo", "Usare title invece di aria-label"],
+    "before": "<a href=\"/prodotti\"><svg>...</svg></a>",
+    "after": "<a href=\"/prodotti\" aria-label=\"Vai alla sezione prodotti\"><svg aria-hidden=\"true\">...</svg></a>"
+  },
+  "button-name": {
+    "wcag": "4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "ARIA14 – Using aria-label to provide an invisible label where a visible label cannot be used",
+    "fix": "Aggiungi testo visibile al button oppure aria-label. Per bottoni con solo icona usa aria-label descrittivo.",
+    "anti_patterns": ["Bottone vuoto senza testo e senza aria-label", "Usare title come unico nome accessibile"],
+    "before": "<button><svg>...</svg></button>",
+    "after": "<button aria-label=\"Chiudi dialogo\"><svg aria-hidden=\"true\">...</svg></button>"
+  },
+  "frame-title": {
+    "wcag": "2.4.1 Bypass Blocks / 4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Operable/Robust",
+    "technique": "H64 – Using the title attribute of the frame and iframe elements",
+    "fix": "Aggiungi l'attributo title all'iframe con una descrizione del contenuto.",
+    "anti_patterns": ["Usare title vuoto o generico come 'frame'"],
+    "before": "<iframe src=\"https://esempio.it/mappa\"></iframe>",
+    "after": "<iframe src=\"https://esempio.it/mappa\" title=\"Mappa della sede di Milano\"></iframe>"
+  },
+  "duplicate-id": {
+    "wcag": "4.1.1 Parsing",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "H93 – Ensuring that id attributes are unique on a Web page",
+    "fix": "Rendi univoco ogni attributo id nella pagina. Usa un prefisso contestuale o genera id dinamici.",
+    "anti_patterns": ["Riusare lo stesso id per più elementi", "Copiare componenti senza rinominare gli id"],
+    "before": "<input id=\"nome\"> ... <input id=\"nome\">",
+    "after": "<input id=\"form-contatto-nome\"> ... <input id=\"form-newsletter-nome\">"
+  },
+  "duplicate-id-active": {
+    "wcag": "4.1.1 Parsing",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "H93 – Ensuring that id attributes are unique on a Web page",
+    "fix": "Gli elementi interattivi (input, button, a) devono avere id univoci. Il duplicato causa ambiguità nei label e nelle reference ARIA.",
+    "anti_patterns": ["Generare id con timestamp non univoci in ambienti SSR"],
+    "before": "<button id=\"btn-invia\">Invia</button> <button id=\"btn-invia\">Invia newsletter</button>",
+    "after": "<button id=\"btn-invia-form\">Invia</button> <button id=\"btn-invia-newsletter\">Invia newsletter</button>"
+  },
+  "aria-allowed-attr": {
+    "wcag": "4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "ARIA spec – Allowed states and properties per role",
+    "fix": "Rimuovi l'attributo ARIA non consentito per quel ruolo, oppure cambia il ruolo in uno che lo ammette. Consulta la specifica ARIA per gli attributi permessi per ruolo.",
+    "anti_patterns": ["Aggiungere aria-checked a un elemento con role='link'", "Usare aria-expanded su elementi non espandibili"],
+    "before": "<a href=\"#\" role=\"link\" aria-checked=\"true\">Link</a>",
+    "after": "<a href=\"#\">Link</a>\n<!-- aria-checked è valido solo per role='checkbox', 'radio', 'menuitemcheckbox', 'menuitemradio', 'switch' -->"
+  },
+  "aria-required-attr": {
+    "wcag": "4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "ARIA spec – Required states and properties",
+    "fix": "Aggiungi l'attributo ARIA obbligatorio per il ruolo usato (es. aria-valuenow per role='slider').",
+    "anti_patterns": ["Usare role='slider' senza aria-valuenow, aria-valuemin, aria-valuemax"],
+    "before": "<div role=\"slider\"></div>",
+    "after": "<div role=\"slider\" aria-valuenow=\"50\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Volume\"></div>"
+  },
+  "aria-required-children": {
+    "wcag": "1.3.1 Info and Relationships",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "ARIA spec – Required owned elements",
+    "fix": "Aggiungi i figli richiesti dalla specifica ARIA per il ruolo parent (es. role='list' richiede figli role='listitem').",
+    "anti_patterns": ["role='listbox' senza elementi role='option'", "role='grid' senza role='row'"],
+    "before": "<ul role=\"listbox\"></ul>",
+    "after": "<ul role=\"listbox\">\n  <li role=\"option\">Opzione 1</li>\n  <li role=\"option\">Opzione 2</li>\n</ul>"
+  },
+  "aria-required-parent": {
+    "wcag": "1.3.1 Info and Relationships",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "ARIA spec – Required context role",
+    "fix": "L'elemento con questo ruolo deve essere figlio di un elemento con il ruolo parent richiesto (es. role='option' richiede role='listbox' come antenato).",
+    "anti_patterns": ["role='option' fuori da role='listbox'", "role='listitem' fuori da role='list'"],
+    "before": "<li role=\"option\">Opzione</li>",
+    "after": "<ul role=\"listbox\">\n  <li role=\"option\">Opzione</li>\n</ul>"
+  },
+  "aria-roles": {
+    "wcag": "4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "ARIA spec – Using valid ARIA roles",
+    "fix": "Sostituisci il valore role non valido con uno della specifica ARIA 1.1/1.2 (es. 'button', 'dialog', 'navigation', 'list', 'listitem' ecc.).",
+    "anti_patterns": ["role='box'", "role='popup'", "role='container'"],
+    "before": "<div role=\"box\">Contenuto</div>",
+    "after": "<div role=\"region\" aria-label=\"Sezione prodotti\">Contenuto</div>"
+  },
+  "aria-hidden-body": {
+    "wcag": "4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "ARIA – Ensuring aria-hidden is not applied to the body element",
+    "fix": "Rimuovi aria-hidden='true' dal tag <body>. Questo nasconde l'intera pagina agli screen reader.",
+    "anti_patterns": ["aria-hidden='true' su <body>", "aria-hidden su elementi radice della pagina"],
+    "before": "<body aria-hidden=\"true\">",
+    "after": "<body>"
+  },
+  "aria-hidden-focus": {
+    "wcag": "4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "ARIA – Ensuring focusable elements are not hidden from AT",
+    "fix": "Non usare aria-hidden='true' su elementi che possono ricevere il focus. Rimuovi aria-hidden o aggiungi tabindex='-1' per rimuovere il focus.",
+    "anti_patterns": ["aria-hidden='true' su un <a> o <button> che rimane visibile"],
+    "before": "<a href=\"#\" aria-hidden=\"true\">Link nascosto ad AT ma cliccabile</a>",
+    "after": "<a href=\"#\">Link accessibile</a>\n<!-- oppure se vuoi nasconderlo completamente: -->\n<a href=\"#\" aria-hidden=\"true\" tabindex=\"-1\">Link decorativo</a>"
+  },
+  "tabindex": {
+    "wcag": "2.4.3 Focus Order",
+    "level": "A",
+    "principle": "Operable",
+    "technique": "H4 – Creating a logical tab order through links, form controls, and objects",
+    "fix": "Rimuovi valori tabindex positivi (> 0) che alterano l'ordine naturale del focus. Usa tabindex='0' per rendere un elemento focusable o tabindex='-1' per escluderlo dal tab order.",
+    "anti_patterns": ["tabindex='5'", "tabindex='100'", "tabindex positivo su qualsiasi elemento"],
+    "before": "<button tabindex=\"3\">Invio</button>",
+    "after": "<button>Invio</button>\n<!-- Lascia il DOM nell'ordine logico visivo e non usare tabindex positivi -->"
+  },
+  "keyboard": {
+    "wcag": "2.1.1 Keyboard",
+    "level": "A",
+    "principle": "Operable",
+    "technique": "G202 – Ensuring keyboard control for all functionality",
+    "fix": "Assicurati che ogni funzionalità interattiva sia raggiungibile e attivabile via tastiera. Usa elementi nativi HTML (button, a, input) che hanno il comportamento tastiera già implementato.",
+    "anti_patterns": ["Event listener solo su 'click' senza 'keydown'/'keyup' equivalente", "Drag & drop senza alternativa tastiera", "Menu personalizzati senza gestione di frecce e Escape"],
+    "before": "<div onclick=\"apriMenu()\">Menu</div>",
+    "after": "<button onclick=\"apriMenu()\" onkeydown=\"handleMenuKey(event)\">Menu</button>"
+  },
+  "bypass": {
+    "wcag": "2.4.1 Bypass Blocks",
+    "level": "A",
+    "principle": "Operable",
+    "technique": "G1 – Adding a link at the top of each page that goes directly to the main content area",
+    "fix": "Aggiungi un link 'Salta al contenuto principale' come primo elemento del body, visibile al focus da tastiera.",
+    "anti_patterns": ["Skip link con display:none permanente invece di nascosto ma visibile al focus"],
+    "before": "<body>\n  <nav>...</nav>",
+    "after": "<body>\n  <a href=\"#main-content\" class=\"skip-link\">Salta al contenuto principale</a>\n  <nav>...</nav>\n  <main id=\"main-content\">..."
+  },
+  "document-title": {
+    "wcag": "2.4.2 Page Titled",
+    "level": "A",
+    "principle": "Operable",
+    "technique": "H25 – Providing a title using the title element",
+    "fix": "Aggiungi un elemento <title> descrittivo nel <head>. Formato consigliato: 'Nome Pagina | Nome Sito'.",
+    "anti_patterns": ["<title></title>", "<title>Untitled</title>", "<title>index.html</title>"],
+    "before": "<head><meta charset=\"utf-8\"></head>",
+    "after": "<head><meta charset=\"utf-8\"><title>Chi siamo | AccessCheck</title></head>"
+  },
+  "heading-order": {
+    "wcag": "2.4.6 Headings and Labels",
+    "level": "AA",
+    "principle": "Operable",
+    "technique": "G130 – Providing descriptive headings",
+    "fix": "Rispetta la gerarchia degli heading: non saltare livelli (es. da h1 a h3 saltando h2). La struttura deve riflettere la logica della pagina.",
+    "anti_patterns": ["Usare h3 come primo heading per ragioni visive", "Saltare livelli per ottenere dimensioni del testo diversi — usa CSS per quello"],
+    "before": "<h1>Titolo pagina</h1>\n<h3>Sottosezione</h3>",
+    "after": "<h1>Titolo pagina</h1>\n<h2>Sezione</h2>\n<h3>Sottosezione</h3>"
+  },
+  "page-has-heading-one": {
+    "wcag": "2.4.6 Headings and Labels",
+    "level": "AA",
+    "principle": "Operable",
+    "technique": "G130 – Providing descriptive headings",
+    "fix": "Ogni pagina dovrebbe avere almeno un <h1> che descrive il contenuto principale.",
+    "anti_patterns": ["Usare role='heading' aria-level='1' su un div invece di <h1>", "Avere più <h1> nella stessa pagina (deprecato in HTML5)"],
+    "before": "<h2>Benvenuto nel sito</h2>",
+    "after": "<h1>Benvenuto nel sito AccessCheck</h1>"
+  },
+  "empty-heading": {
+    "wcag": "1.3.1 Info and Relationships",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "G130 – Providing descriptive headings",
+    "fix": "Aggiungi testo significativo all'heading vuoto, oppure rimuovi l'elemento se non necessario.",
+    "anti_patterns": ["<h2>&nbsp;</h2>", "Heading usato solo per spaziatura visiva"],
+    "before": "<h2></h2>",
+    "after": "<h2>Prodotti in evidenza</h2>"
+  },
+  "listitem": {
+    "wcag": "1.3.1 Info and Relationships",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H48 – Using ol, ul and dl for lists or groups of links",
+    "fix": "Ogni <li> deve essere figlio diretto di <ul> o <ol>. Non usare <li> fuori da un contesto lista.",
+    "anti_patterns": ["<li> direttamente nel <div>", "<li> figlio di <table>"],
+    "before": "<div><li>Voce 1</li><li>Voce 2</li></div>",
+    "after": "<ul><li>Voce 1</li><li>Voce 2</li></ul>"
+  },
+  "list": {
+    "wcag": "1.3.1 Info and Relationships",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H48 – Using ol, ul and dl for lists",
+    "fix": "Gli elementi <ul> e <ol> devono contenere solo elementi <li> (o <script>/<template>). Rimuovi elementi non-li direttamente dentro la lista.",
+    "anti_patterns": ["<ul><div>...</div></ul>", "<ol><p>...</p></ol>"],
+    "before": "<ul><div class=\"item\">Voce</div></ul>",
+    "after": "<ul><li>Voce</li></ul>"
+  },
+  "definition-list": {
+    "wcag": "1.3.1 Info and Relationships",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H40 – Using definition lists",
+    "fix": "<dl> deve contenere solo coppie <dt>/<dd>. Non mescolare altri elementi block-level direttamente dentro <dl>.",
+    "anti_patterns": ["<dl><p>...</p></dl>", "<dl><li>...</li></dl>"],
+    "before": "<dl><p>Termine: Definizione</p></dl>",
+    "after": "<dl><dt>Termine</dt><dd>Definizione</dd></dl>"
+  },
+  "td-headers-attr": {
+    "wcag": "1.3.1 Info and Relationships",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H43 – Using id and headers attributes to associate data cells with header cells in data tables",
+    "fix": "Ogni <td headers='x'> deve fare riferimento a id di <th> esistenti nella stessa tabella.",
+    "anti_patterns": ["headers che punta a id non esistenti", "headers su tabella di layout"],
+    "before": "<td headers=\"col1\">Dato</td>\n<!-- ma non esiste <th id='col1'> -->",
+    "after": "<th id=\"col1\" scope=\"col\">Nome</th>\n...\n<td headers=\"col1\">Mario Rossi</td>"
+  },
+  "th-has-data-cells": {
+    "wcag": "1.3.1 Info and Relationships",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H63 – Using the scope attribute to associate header cells and data cells in data tables",
+    "fix": "Ogni <th> deve avere celle dati correlate. Verifica che lo scope sia corretto (col/row) e che la struttura della tabella sia semanticamente corretta.",
+    "anti_patterns": ["<th> senza scope", "<th> in tabelle di layout"],
+    "before": "<th>Nome</th>",
+    "after": "<th scope=\"col\">Nome</th>"
+  },
+  "scope-attr-valid": {
+    "wcag": "1.3.1 Info and Relationships",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H63 – Using the scope attribute",
+    "fix": "I valori validi per scope sono: 'col', 'row', 'colgroup', 'rowgroup'. Correggi il valore non valido.",
+    "anti_patterns": ["scope='column'", "scope='header'"],
+    "before": "<th scope=\"column\">Nome</th>",
+    "after": "<th scope=\"col\">Nome</th>"
+  },
+  "valid-lang": {
+    "wcag": "3.1.2 Language of Parts",
+    "level": "AA",
+    "principle": "Understandable",
+    "technique": "H58 – Using language attributes to identify changes in the human language",
+    "fix": "Correggi il valore lang dell'elemento con un codice BCP47 valido.",
+    "anti_patterns": ["lang='english'", "lang='EN'"],
+    "before": "<span lang=\"english\">Hello</span>",
+    "after": "<span lang=\"en\">Hello</span>"
+  },
+  "meta-viewport": {
+    "wcag": "1.4.4 Resize Text",
+    "level": "AA",
+    "principle": "Perceivable",
+    "technique": "G142 – Using a technology that has commonly-available user agents that support zoom",
+    "fix": "Rimuovi 'user-scalable=no' e 'maximum-scale=1' dal meta viewport. Gli utenti devono poter ingrandire il testo fino al 200%.",
+    "anti_patterns": ["user-scalable=no", "maximum-scale=1", "maximum-scale=1.0"],
+    "before": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, user-scalable=no\">",
+    "after": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+  },
+  "meta-refresh": {
+    "wcag": "2.2.1 Timing Adjustable",
+    "level": "A",
+    "principle": "Operable",
+    "technique": "F41 – Failure due to using meta refresh to reload the page",
+    "fix": "Rimuovi o sostituisci il meta refresh con un meccanismo controllato dall'utente. Se serve un redirect, usa HTTP 301/302 lato server.",
+    "anti_patterns": ["<meta http-equiv='refresh' content='5'>"],
+    "before": "<meta http-equiv=\"refresh\" content=\"30\">",
+    "after": "<!-- Rimuovi il meta refresh. Per aggiornamenti dinamici usa JavaScript con avviso all'utente -->"
+  },
+  "object-alt": {
+    "wcag": "1.1.1 Non-text Content",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H53 – Using the body of the object element",
+    "fix": "Fornisci contenuto alternativo testuale dentro il tag <object>.",
+    "anti_patterns": ["<object></object> senza contenuto alternativo"],
+    "before": "<object data=\"documento.pdf\" type=\"application/pdf\"></object>",
+    "after": "<object data=\"documento.pdf\" type=\"application/pdf\">\n  <p>Il documento PDF non è visualizzabile. <a href=\"documento.pdf\">Scarica il PDF</a>.</p>\n</object>"
+  },
+  "input-button-name": {
+    "wcag": "4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "H91 – Using HTML form controls and links",
+    "fix": "Aggiungi un attributo value all'<input type='button'/'submit'/'reset'> per fornire il nome accessibile.",
+    "anti_patterns": ["input type='button' senza value e senza aria-label"],
+    "before": "<input type=\"submit\">",
+    "after": "<input type=\"submit\" value=\"Invia il modulo\">"
+  },
+  "select-name": {
+    "wcag": "1.3.1 Info and Relationships / 4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Perceivable/Robust",
+    "technique": "H44 – Using label elements to associate text labels with form controls",
+    "fix": "Associa una <label> al <select> tramite for/id, oppure aggiungi aria-label.",
+    "anti_patterns": ["Select senza label", "Placeholder come unico identificatore"],
+    "before": "<select><option>Scegli...</option></select>",
+    "after": "<label for=\"paese\">Paese</label>\n<select id=\"paese\" name=\"paese\">\n  <option value=\"\">Scegli un paese</option>\n  <option value=\"it\">Italia</option>\n</select>"
+  },
+  "target-size": {
+    "wcag": "2.5.5 Target Size",
+    "level": "AA",
+    "principle": "Operable",
+    "technique": "C42 – Using min-height and min-width to ensure sufficient target spacing",
+    "fix": "Aumenta l'area cliccabile a minimo 44×44px tramite CSS (padding o min-width/min-height). NON annidare elementi interattivi (<a> dentro <button> o viceversa — HTML non valido).",
+    "anti_patterns": ["Mettere <a> dentro <button>", "Mettere <button> dentro <a>", "Usare JavaScript per simulare click su aree troppo piccole"],
+    "before": "<a href=\"/pagina\">Link</a>",
+    "after": "<a href=\"/pagina\" style=\"display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;\">Link</a>\n/* oppure via classe CSS */\n.nav-link {\n  display: inline-flex;\n  align-items: center;\n  min-height: 44px;\n  min-width: 44px;\n  padding: 10px 16px;\n}"
+  },
+  "target-size-enhanced": {
+    "wcag": "2.5.8 Target Size (Minimum) WCAG 2.2",
+    "level": "AA",
+    "principle": "Operable",
+    "technique": "C42 – Using min-height and min-width",
+    "fix": "Target minimo 24×24px (WCAG 2.2 AA) o 44×44px (best practice). Usa CSS padding/min-height/min-width. Non annidare elementi interattivi.",
+    "anti_patterns": ["<a> dentro <button>", "area cliccabile inferiore a 24px in qualsiasi dimensione"],
+    "before": "<a href=\"/pagina\" style=\"font-size:10px\">x</a>",
+    "after": "<a href=\"/pagina\" style=\"display:inline-flex;align-items:center;min-height:24px;min-width:24px;padding:4px 8px;font-size:10px\">x</a>"
+  },
+  "autocomplete-valid": {
+    "wcag": "1.3.5 Identify Input Purpose",
+    "level": "AA",
+    "principle": "Perceivable",
+    "technique": "H98 – Using HTML 5.2 autocomplete attributes",
+    "fix": "Usa valori autocomplete validi secondo la specifica HTML5 (es. 'name', 'email', 'tel', 'street-address', 'current-password').",
+    "anti_patterns": ["autocomplete='on' su campi password", "autocomplete con valori personalizzati non validi"],
+    "before": "<input type=\"email\" autocomplete=\"mail\">",
+    "after": "<input type=\"email\" autocomplete=\"email\">"
+  },
+  "landmark-one-main": {
+    "wcag": "1.3.6 Identify Purpose",
+    "level": "AAA",
+    "principle": "Perceivable",
+    "technique": "ARIA11 – Using ARIA landmarks to identify regions of a page",
+    "fix": "Aggiungi un elemento <main> o un elemento con role='main' che contenga il contenuto principale della pagina.",
+    "anti_patterns": ["Più di un <main> visibile", "Contenuto principale dentro solo <div> senza landmark"],
+    "before": "<div class=\"content\">Contenuto principale</div>",
+    "after": "<main id=\"main-content\">\n  <div class=\"content\">Contenuto principale</div>\n</main>"
+  },
+  "region": {
+    "wcag": "1.3.6 Identify Purpose",
+    "level": "AAA",
+    "principle": "Perceivable",
+    "technique": "ARIA11 – Using ARIA landmarks to identify regions of a page",
+    "fix": "Avvolgi il contenuto principale in landmark HTML5 (<main>, <nav>, <header>, <footer>, <aside>) o aggiungi role='region' con aria-label.",
+    "anti_patterns": ["Tutto il contenuto della pagina dentro <div> generici senza landmark"],
+    "before": "<div id=\"nav\">...</div>\n<div id=\"content\">...</div>",
+    "after": "<nav aria-label=\"Menu principale\">...</nav>\n<main>...</main>"
+  },
+  "scrollable-region-focusable": {
+    "wcag": "2.1.1 Keyboard",
+    "level": "A",
+    "principle": "Operable",
+    "technique": "G202 – Ensuring keyboard control for all functionality",
+    "fix": "Gli elementi con overflow scroll/auto che non sono nativamente focusable devono avere tabindex='0' per essere raggiungibili da tastiera.",
+    "anti_patterns": ["overflow:scroll su div senza tabindex"],
+    "before": "<div style=\"overflow:auto;height:200px\">...testo lungo...</div>",
+    "after": "<div style=\"overflow:auto;height:200px\" tabindex=\"0\" role=\"region\" aria-label=\"Contenuto scorrevole\">...testo lungo...</div>"
+  },
+  "accesskeys": {
+    "wcag": "2.1.4 Character Key Shortcuts",
+    "level": "A",
+    "principle": "Operable",
+    "technique": "F99 – Failure due to providing a single character key shortcut without a way to turn it off or remap it",
+    "fix": "Evita accesskey che potrebbero entrare in conflitto con le scorciatoie degli screen reader. Se li usi, fornisci un meccanismo per disattivarli o rimapparli.",
+    "anti_patterns": ["Accesskey su lettere singole comuni", "Accesskey senza documentazione per l'utente"],
+    "before": "<a href=\"/home\" accesskey=\"h\">Home</a>",
+    "after": "<!-- Rimuovi accesskey o usa combinazioni di tasti più sicure e documentale all'utente -->\n<a href=\"/home\">Home</a>"
+  },
+  "identical-links-same-purpose": {
+    "wcag": "2.4.9 Link Purpose (Link Only)",
+    "level": "AAA",
+    "principle": "Operable",
+    "technique": "H30 – Providing link text that describes the purpose of a link",
+    "fix": "Se più link hanno lo stesso testo ma destinazioni diverse, differenziali con aria-label o testo visivo contestuale.",
+    "anti_patterns": ["Più link 'Leggi di più' che puntano a URL diversi", "'Clicca qui' ripetuto in tutta la pagina"],
+    "before": "<a href=\"/prod1\">Leggi di più</a> ... <a href=\"/prod2\">Leggi di più</a>",
+    "after": "<a href=\"/prod1\">Leggi di più <span class=\"sr-only\">sul Prodotto 1</span></a>\n<a href=\"/prod2\">Leggi di più <span class=\"sr-only\">sul Prodotto 2</span></a>"
+  },
+  "svg-img-alt": {
+    "wcag": "1.1.1 Non-text Content",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "ARIA6 – Using aria-label to provide labels for objects",
+    "fix": "Se l'SVG è informativo, aggiungi role='img' e aria-label. Se decorativo, aggiungi aria-hidden='true'.",
+    "anti_patterns": ["SVG informativo senza testo alternativo", "SVG con role='img' ma senza aria-label o <title>"],
+    "before": "<svg viewBox=\"0 0 24 24\"><path d=\"...\"/></svg>",
+    "after": "<!-- Decorativo -->\n<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"...\"/></svg>\n\n<!-- Informativo -->\n<svg viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"Icona di avviso\">\n  <title>Icona di avviso</title>\n  <path d=\"...\"/>\n</svg>"
+  },
+  "role-img-alt": {
+    "wcag": "1.1.1 Non-text Content",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "ARIA6 – Using aria-label to provide labels for objects",
+    "fix": "Aggiungi aria-label o aria-labelledby all'elemento con role='img'.",
+    "anti_patterns": ["role='img' senza nome accessibile"],
+    "before": "<div role=\"img\"></div>",
+    "after": "<div role=\"img\" aria-label=\"Grafico andamento vendite 2024\"></div>"
+  },
+  "presentational-role-conflict": {
+    "wcag": "4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "ARIA spec – Presentational roles conflict resolution",
+    "fix": "role='presentation' e role='none' rimuovono la semantica dall'elemento. Non usarli su elementi che hanno ruoli ARIA figli obbligatori o che hanno attributi ARIA globali.",
+    "anti_patterns": ["role='none' su tabelle con scope o headers", "role='presentation' su <ul> con <li> che hanno ruoli"],
+    "before": "<table role=\"presentation\">\n  <tr><td headers=\"h1\">dato</td></tr>\n</table>",
+    "after": "<!-- Se è una tabella di layout usa div/CSS invece di table -->\n<div class=\"layout-grid\">...</div>\n<!-- Se è una tabella dati rimuovi role='presentation' -->"
+  },
+  "form-field-multiple-labels": {
+    "wcag": "1.3.1 Info and Relationships",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H44 – Using label elements",
+    "fix": "Ogni campo form deve avere una sola label associata. Rimuovi le label duplicate o usa aria-labelledby per combinare più etichette.",
+    "anti_patterns": ["Due <label for='campo'> per lo stesso campo", "Label + aria-label contemporaneamente sullo stesso input"],
+    "before": "<label for=\"nome\">Nome</label>\n<label for=\"nome\">Inserisci il tuo nome</label>\n<input id=\"nome\" type=\"text\">",
+    "after": "<label for=\"nome\">Nome completo</label>\n<input id=\"nome\" type=\"text\" placeholder=\"Mario Rossi\">"
+  },
+  "audio-caption": {
+    "wcag": "1.2.2 Captions (Prerecorded)",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H95 – Using the track element to provide captions",
+    "fix": "Aggiungi sottotitoli ai contenuti audio/video preregistrati tramite l'elemento <track kind='captions'>.",
+    "anti_patterns": ["Video senza traccia captions", "Captions hardcoded sull'immagine invece che come traccia testuale"],
+    "before": "<video src=\"intervista.mp4\"></video>",
+    "after": "<video src=\"intervista.mp4\" controls>\n  <track kind=\"captions\" src=\"intervista-captions.vtt\" srclang=\"it\" label=\"Italiano\" default>\n</video>"
+  },
+  "video-caption": {
+    "wcag": "1.2.2 Captions (Prerecorded)",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "H95 – Using the track element to provide captions",
+    "fix": "Aggiungi <track kind='captions'> al video con il file VTT dei sottotitoli.",
+    "anti_patterns": ["Video senza traccia captions", "Solo trascrizione testuale separata senza traccia inline"],
+    "before": "<video controls><source src=\"video.mp4\" type=\"video/mp4\"></video>",
+    "after": "<video controls>\n  <source src=\"video.mp4\" type=\"video/mp4\">\n  <track kind=\"captions\" src=\"video.vtt\" srclang=\"it\" label=\"Sottotitoli italiani\" default>\n</video>"
+  },
+  "focus-order-semantics": {
+    "wcag": "1.3.1 Info and Relationships",
+    "level": "A",
+    "principle": "Perceivable",
+    "technique": "C27 – Making the DOM order match the visual order",
+    "fix": "Assicurati che l'ordine degli elementi nel DOM corrisponda all'ordine logico visivo. Non usare CSS position o flex-order per invertire l'ordine visivo rispetto al DOM.",
+    "anti_patterns": ["Flex order inverso rispetto al DOM", "Elementi posizionati in assoluto che alterano il tab order"],
+    "before": "<!-- DOM: bottone Annulla prima di Invia, ma CSS li inverte visivamente -->\n<button>Annulla</button><button>Invia</button>",
+    "after": "<!-- Mantieni nel DOM l'ordine che vuoi per la navigazione tastiera -->\n<button>Invia</button><button>Annulla</button>"
+  },
+  "focusable-disabled": {
+    "wcag": "4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "SCR29 – Adding keyboard-accessible actions to static HTML elements",
+    "fix": "Gli elementi con aria-disabled='true' non devono ricevere il focus via tabindex positivo. Usa tabindex='-1' oppure l'attributo disabled nativo.",
+    "anti_patterns": ["aria-disabled='true' con tabindex='0'", "Elemento visivamente disabilitato ma ancora nel tab order"],
+    "before": "<button aria-disabled=\"true\" tabindex=\"0\">Azione non disponibile</button>",
+    "after": "<button disabled>Azione non disponibile</button>\n<!-- oppure se hai bisogno di mantenere il focus per feedback: -->\n<button aria-disabled=\"true\" tabindex=\"-1\" onclick=\"return false;\">Azione non disponibile</button>"
+  },
+  "landmark-no-duplicate-main": {
+    "wcag": "1.3.6 Identify Purpose",
+    "level": "AAA",
+    "principle": "Perceivable",
+    "technique": "ARIA11 – Using ARIA landmarks",
+    "fix": "Deve esistere un solo <main> o role='main' visibile nella pagina. Verifica che i portali o i widget non inseriscano un secondo <main>.",
+    "anti_patterns": ["Due tag <main> nella stessa pagina", "<main> dentro un dialog o widget"],
+    "before": "<main>Contenuto</main>\n...\n<main>Altro contenuto</main>",
+    "after": "<main>\n  <section>Contenuto</section>\n  <section>Altro contenuto</section>\n</main>"
+  },
+  "aria-label-misuse": {
+    "wcag": "4.1.2 Name, Role, Value",
+    "level": "A",
+    "principle": "Robust",
+    "technique": "ARIA14 – Using aria-label",
+    "fix": "aria-label è valido solo su elementi con un ruolo ARIA che supporta il nome accessibile. Non usarlo su <div> o <span> generici senza ruolo.",
+    "anti_patterns": ["aria-label su <div> senza role", "aria-label su <p>"],
+    "before": "<div aria-label=\"Sezione prodotti\">...</div>",
+    "after": "<section aria-label=\"Sezione prodotti\">...</section>\n<!-- oppure -->\n<div role=\"region\" aria-label=\"Sezione prodotti\">...</div>"
+  }
+}

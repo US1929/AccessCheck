@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Environment variables & Secrets
+.env
+.env.*
+!.env.example
+
+# Backend runtime
+backend/sessions/
+backend/browser_profiles/
+backend/data/*.db
+*.log
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+
+# OS
+.DS_Store
+*.suo
+*.sw?

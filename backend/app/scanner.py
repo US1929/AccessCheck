@@ -54,6 +54,44 @@ RULE_PRINCIPLE_MAP = {
 }
 
 
+def _normalize_tags(raw_tags: Any) -> list[str]:
+    """Flattens possibly nested tag lists into a clean list of strings."""
+    if not raw_tags:
+        return []
+
+    normalized: list[str] = []
+
+    def _walk(value: Any) -> None:
+        if isinstance(value, str):
+            if value:
+                normalized.append(value)
+            return
+        if isinstance(value, (list, tuple, set)):
+            for item in value:
+                _walk(item)
+            return
+        if value is not None:
+            normalized.append(str(value))
+
+    _walk(raw_tags)
+    return normalized
+
+
+def _normalize_selector(raw_target: Any) -> str:
+    """Estrae un selector stringa da strutture target annidate di axe-core."""
+    if raw_target is None:
+        return ""
+    if isinstance(raw_target, str):
+        return raw_target
+    if isinstance(raw_target, (list, tuple, set)):
+        for item in raw_target:
+            normalized = _normalize_selector(item)
+            if normalized:
+                return normalized
+        return ""
+    return str(raw_target)
+
+
 def resolve_principle(rule_id: str, tags: list[str]) -> str:
     if rule_id in RULE_PRINCIPLE_MAP:
         return RULE_PRINCIPLE_MAP[rule_id]
@@ -154,7 +192,10 @@ def compute_summary(issues: list[Issue]) -> ScanSummary:
 
 
 def _is_cookie_related(selector: str, html_snippet: str, tags: list[str]) -> bool:
-    combined = " ".join([selector, html_snippet, " ".join(tags)]).lower()
+    selector_text = selector if isinstance(selector, str) else _normalize_selector(selector)
+    html_text = html_snippet if isinstance(html_snippet, str) else str(html_snippet)
+    safe_tags = _normalize_tags(tags)
+    combined = " ".join([selector_text, html_text, " ".join(safe_tags)]).lower()
     keywords = [
         "cookie",
         "consent",
@@ -972,8 +1013,36 @@ def _gulpease(text: str, words: list[str], sentences: int) -> float:
     num_chars = sum(len(w) for w in words)
     return round(89 - (num_chars / num_words) * 10 + (sentences / num_words) * 300, 1)
 
+def _flesch_reading_ease(text: str, words: list[str], sentences: int) -> float:
+    # Syllable approximation
+    syllables = 0
+    for word in words:
+        w = word.lower()
+        if len(w) <= 3:
+            syllables += 1
+            continue
+        vowels = "aeiouy"
+        count = 0
+        prev_vowel = False
+        for char in w:
+            if char in vowels:
+                if not prev_vowel:
+                    count += 1
+                prev_vowel = True
+            else:
+                prev_vowel = False
+        if w.endswith('e') and not w.endswith('le'):
+            count -= 1
+        syllables += max(1, count)
+    
+    if len(words) == 0:
+        return 0.0
+    
+    score = 206.835 - 1.015 * (len(words) / max(1, sentences)) - 84.6 * (syllables / len(words))
+    return round(max(0.0, min(100.0, score)), 1)
 
-def _level_from_gulpease(score: float) -> str:
+
+def _level_from_score(score: float) -> str:
     if score >= 80:
         return "easy"
     if score >= 60:
@@ -981,27 +1050,33 @@ def _level_from_gulpease(score: float) -> str:
     return "hard"
 
 
-def _analyze_text_block(text: str, selector: str) -> ReadabilityBlock | None:
-    """Calcola Gulpease su un singolo blocco di testo."""
+def _analyze_text_block(text: str, selector: str, lang: str) -> ReadabilityBlock | None:
+    """Calcola l'indice di leggibilità su un singolo blocco di testo."""
     import re
     clean = re.sub(r"\s+", " ", text.strip())
     words = [w for w in re.split(r"\W+", clean) if len(w) > 1]
     if len(words) < 20:
         return None  # blocco troppo corto, non significativo
     sentences = max(1, len(re.findall(r"[.!?…]+", clean)))
-    g = _gulpease(clean, words, sentences)
+    
+    if lang.startswith("it"):
+        score = _gulpease(clean, words, sentences)
+    else:
+        score = _flesch_reading_ease(clean, words, sentences)
+        
     return ReadabilityBlock(
         text_preview=clean[:80],
         text_full=clean,
         word_count=len(words),
-        gulpease=g,
-        level=_level_from_gulpease(g),
+        readability_score=score,
+        level=_level_from_score(score),
         selector=selector,
     )
 
 
 async def analyze_readability(page, page_url: str) -> ReadabilityResult:
     """Estrae blocchi testuali dal DOM e calcola indici di leggibilità."""
+    lang = await page.evaluate("document.documentElement.lang") or "en"
     raw_blocks = await page.evaluate(
         """
         () => {
@@ -1049,19 +1124,22 @@ async def analyze_readability(page, page_url: str) -> ReadabilityResult:
 
     blocks: list[ReadabilityBlock] = []
     for raw in raw_blocks:
-        block = _analyze_text_block(raw.get("text", ""), raw.get("selector", ""))
+        block = _analyze_text_block(raw.get("text", ""), raw.get("selector", ""), lang)
         if block:
             blocks.append(block)
 
     if blocks:
-        avg_g = round(sum(b.gulpease for b in blocks) / len(blocks), 1)
+        avg_score = round(sum(b.readability_score for b in blocks) / len(blocks), 1)
     else:
-        avg_g = 0.0
+        avg_score = 0.0
+
+    r_type = "Gulpease" if lang.startswith("it") else "Flesch"
 
     return ReadabilityResult(
         page_url=page_url,
-        avg_gulpease=avg_g,
-        overall_level=_level_from_gulpease(avg_g),
+        avg_readability=avg_score,
+        readability_type=r_type,
+        overall_level=_level_from_score(avg_score),
         blocks=blocks,
         vague_links=vague_links,
     )
@@ -1234,9 +1312,9 @@ async def scan_current_page(
             if impact not in {"critical", "serious", "moderate", "minor"}:
                 impact = "minor"
 
-            selector = node.get("target", [""])[0] if node.get("target") else ""
+            selector = _normalize_selector(node.get("target"))
             bounding_box_raw = await get_bounding_box(page, selector) if selector else None
-            rule_tags = violation.get("tags", [])
+            rule_tags = _normalize_tags(violation.get("tags", []))
             principle = resolve_principle(violation["id"], rule_tags)
 
             if exclude_cookie_issues and _is_cookie_related(

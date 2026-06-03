@@ -60,7 +60,7 @@ export interface ReadabilityBlock {
   text_preview: string
   text_full: string
   word_count: number
-  gulpease: number
+  readability_score: number
   level: 'easy' | 'medium' | 'hard'
   selector: string
 }
@@ -73,7 +73,8 @@ export interface LinkQualityIssue {
 
 export interface ReadabilityResult {
   page_url: string
-  avg_gulpease: number
+  avg_readability: number
+  readability_type: 'Gulpease' | 'Flesch'
   overall_level: 'easy' | 'medium' | 'hard'
   blocks: ReadabilityBlock[]
   vague_links: LinkQualityIssue[]
@@ -84,8 +85,8 @@ export interface ReadabilityResult {
 export interface SimplifyResponse {
   original_text: string
   simplified_text: string
-  gulpease_before: number
-  gulpease_after: number
+  readability_score_before: number
+  readability_score_after: number
 }
 
 export interface ScanStatusResponse {

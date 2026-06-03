@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookOpen, CheckCircle2, ChevronDown, ChevronUp, Download, Eye, EyeOff, LayoutDashboard, Lock, Monitor, ScanSearch, SendHorizonal, ShieldCheck, Sparkles, Square, Target, XCircle } from 'lucide-react'
+import { BookOpen, CheckCircle2, ChevronDown, ChevronUp, Download, Eye, EyeOff, LayoutGrid, Lock, Monitor, ScanSearch, SendHorizontal, ShieldCheck, Sparkles, Square, Target, XCircle } from 'lucide-react'
 import { cancelScan, confirmManualSession, getDomainHistory, getScanStatus, remediateIssue, startScan, chatWithAI, startManualSession } from './api'
 
 import { ScoreDonut } from './components/ScoreDonut'
@@ -9,6 +9,7 @@ import { SeverityBars } from './components/SeverityBars'
 import ReadabilityPanel from './components/ReadabilityPanel'
 import type { ChatMessage, HistoryPoint, Issue, PersonaView, ScanResult, ScanStatusResponse, Severity } from './types'
 import { translateDescription, translateHelp } from './translations'
+import { useLanguage } from './LanguageContext'
 
 const severityOptions: Array<{ id: 'all' | Severity; label: string }> = [
   { id: 'critical', label: 'Critical' },
@@ -118,6 +119,7 @@ function renderWithAriaTooltip(text: string) {
 }
 
 function App() {
+  const { t, language, setLanguage } = useLanguage()
   const [showIntroLayer, setShowIntroLayer] = useState(true)
   const [url, setUrl] = useState('')
   const [loginUrl, setLoginUrl] = useState('')
@@ -161,7 +163,10 @@ function App() {
   const [chatLoading, setChatLoading] = useState(false)
   const chatEndRef = useRef<HTMLDivElement>(null)
 
-  const showcaseDomains = ['bancobpm.it', 'gov.it', 'poste.it', 'trenitalia.com', 'italia.it']
+  const showcaseDomains =
+    language === 'en'
+      ? ['usa.gov', 'gov.uk', 'bbc.com', 'nytimes.com', 'nationalgeographic.com']
+      : ['bancobpm.it', 'gov.it', 'poste.it', 'trenitalia.com', 'italia.it']
 
   const selectedIssue = useMemo(
     () => scanResult?.issues.find((issue) => issue.issue_id === selectedIssueId) ?? null,
@@ -414,6 +419,7 @@ function App() {
         html_snippet: issue.html_snippet,
         target_role: persona === 'designer' ? 'designer' : 'developer',
         node_data: issue.node_data,
+        lang: language,
       })
 
       setActiveIssueRemediation({
@@ -513,6 +519,7 @@ function App() {
         html_snippet: selectedIssue.html_snippet,
         target_role: persona === 'designer' ? 'designer' : 'developer',
         node_data: selectedIssue.node_data,
+        lang: language,
       })
       setChatMessages((prev) => [...prev, { role: 'assistant', content: result.reply }])
     } catch (e) {
@@ -566,13 +573,13 @@ function App() {
                 onChange={(e) => setUrl(e.target.value)}
                 onBlur={() => { const n = normalizeUrl(url); if (n !== url) setUrl(n) }}
                 className="w-full rounded-xl border border-zinc-700 bg-zinc-900/80 py-2 pl-8 pr-3 text-sm text-zinc-100 outline-none transition focus:border-cyan-400"
-                placeholder="esempio.com oppure https://esempio.com"
+                placeholder={t('app.url_placeholder')}
                 type="text"
                 required
               />
             </div>
             <button className="action-btn shrink-0 whitespace-nowrap" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Scanning...' : 'Run scan'}
+              {isSubmitting ? 'Scanning...' : t('app.run_scan')}
             </button>
             {isSubmitting && jobId && (
               <button
@@ -580,7 +587,7 @@ function App() {
                 onClick={handleCancelScan}
                 disabled={cancelBusy}
                 className="tab-btn shrink-0 gap-1 text-rose-300 hover:text-rose-200 disabled:opacity-60"
-                title="Ferma scansione"
+                title={t('app.stop_scan')}
               >
                 <Square size={12} />
                 <span className="hidden sm:inline">Stop</span>
@@ -590,7 +597,7 @@ function App() {
               type="button"
               onClick={() => setShowLoginSection(v => !v)}
               className={`tab-btn shrink-0 gap-1 ${showLoginSection ? 'tab-btn--active' : ''}`}
-              title="Sito con accesso riservato"
+              title={t('app.restricted_site')}
             >
               <Lock size={12} />
               <span className="hidden sm:inline">Login</span>
@@ -600,7 +607,7 @@ function App() {
             </button>
             <button
               type="button"
-              title="Opzioni avanzate"
+              title={t('app.advanced_options')}
               onClick={() => setShowAdvanced((v) => !v)}
               className={`tab-btn shrink-0 ${showAdvanced ? 'tab-btn--active' : ''}`}
             >
@@ -611,7 +618,7 @@ function App() {
           {/* Tab navigation */}
           <nav className="flex shrink-0 items-center gap-0.5 rounded-xl border border-zinc-700/60 bg-zinc-900/80 p-1">
             <button className={`tab-btn${activeView === 'dashboard' ? ' tab-btn--active' : ''}`} type="button" onClick={() => setActiveView('dashboard')}>
-              <LayoutDashboard size={13} /> Dashboard
+              <LayoutGrid size={13} /> {t('app.title')}
             </button>
             <button className={`tab-btn${activeView === 'scans' ? ' tab-btn--active' : ''}`} type="button" onClick={() => setActiveView('scans')}>
               <ScanSearch size={13} /> Scans
@@ -620,9 +627,31 @@ function App() {
               <Sparkles size={13} /> AI
             </button>
             <button className={`tab-btn${activeView === 'readability' ? ' tab-btn--active' : ''}`} type="button" onClick={() => setActiveView('readability')}>
-              <BookOpen size={13} /> Leggibilità
+              <BookOpen size={13} /> {t('nav.readability')}
             </button>
           </nav>
+
+          
+          {/* Language Switcher */}
+          <div className="flex shrink-0 items-center gap-1 rounded-xl border border-cyan-700/50 bg-zinc-900/90 p-1" aria-label="Selettore lingua">
+            <span className="px-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400">{t('app.language')}</span>
+            <button
+              type="button"
+              onClick={() => setLanguage('it')}
+              className={`tab-btn px-2.5 ${language === 'it' ? ' tab-btn--active' : ''}`}
+              title="Passa a Italiano"
+            >
+              Italiano
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              className={`tab-btn px-2.5 ${language === 'en' ? ' tab-btn--active' : ''}`}
+              title="Switch to English"
+            >
+              English
+            </button>
+          </div>
 
           {/* Vista Ruolo */}
           <div className="flex shrink-0 items-center gap-0.5 rounded-xl border border-zinc-700/60 bg-zinc-900/80 p-1">
@@ -650,7 +679,7 @@ function App() {
             <div className="mx-auto max-w-[1700px]">
               <div className="flex items-center gap-2 mb-3">
                 <Lock size={13} className="text-cyan-400" />
-                <span className="text-xs font-semibold text-zinc-300">AI Auto-login</span>
+                <span className="text-xs font-semibold text-zinc-300">{t('app.ai_auto_login')}</span>
                 <span className="text-[10px] text-zinc-500 ml-1">
                   — the LLM analyzes the form and fills the credentials
                 </span>
@@ -819,15 +848,15 @@ function App() {
                   {scanResult && (
                     displaySummary.by_severity.critical === 0 && displaySummary.by_severity.serious === 0 ? (
                       <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-900/40 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-600/40">
-                        <CheckCircle2 size={11} /> Conforme AA
+                        <CheckCircle2 size={11} /> {t('status.aa_compliant')}
                       </div>
                     ) : displaySummary.by_severity.critical === 0 ? (
                       <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-900/40 px-2.5 py-1 text-xs font-semibold text-amber-300 ring-1 ring-amber-600/40">
-                        ⚠ Parzialmente conforme
+                        ⚠ {t('status.partially_compliant')}
                       </div>
                     ) : (
                       <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-900/40 px-2.5 py-1 text-xs font-semibold text-rose-300 ring-1 ring-rose-600/40">
-                        <XCircle size={11} /> Non conforme
+                        <XCircle size={11} /> {t('status.non_compliant')}
                       </div>
                     )
                   )}
@@ -851,7 +880,7 @@ function App() {
                 </div>
 
                 {scanResult && (
-                  <button type="button" className="ghost-btn shrink-0 py-1.5 px-2.5 text-xs" onClick={() => handleExportJson(scanResult)} title="Esporta JSON">
+                  <button type="button" className="ghost-btn shrink-0 py-1.5 px-2.5 text-xs" onClick={() => handleExportJson(scanResult)} title={t('app.export_json')}>
                     <Download size={12} />
                   </button>
                 )}
@@ -860,11 +889,11 @@ function App() {
               {/* Page selector — dropdown, visibile solo su siti multicrawl */}
               {scanResult && (
                 <div className="card">
-                  <p className="mb-1 text-[10px] uppercase tracking-[0.16em] text-zinc-500">Pagina da analizzare</p>
+                  <p className="mb-1 text-[10px] uppercase tracking-[0.16em] text-zinc-500">{t('dashboard.page_to_analyze')}</p>
                   <p className="mb-2 text-xs text-zinc-400 leading-snug">
                     {scanResult.pages.length > 1
-                      ? 'Select a page to see specific issues, the screenshot with overlays, and the detail of accessibility problems.'
-                      : 'Scansione su pagina singola — tutte le issue si riferiscono a questa pagina.'}
+                      ? t('dashboard.page_to_analyze_help')
+                      : t('dashboard.single_page_help')}
                   </p>
                   {scanResult.pages.length > 1 && (
                     <div className="relative">
@@ -889,7 +918,7 @@ function App() {
                         onChange={(e) => { setSelectedPageId(e.target.value); setSelectedIssueId(null) }}
                         className="w-full appearance-none rounded-xl border border-zinc-700 bg-zinc-900/80 py-2 pl-7 pr-8 text-sm text-zinc-100 outline-none transition focus:border-cyan-400"
                       >
-                        <option value="all">Tutte le pagine ({scanResult.summary.total_issues} issue)</option>
+                        <option value="all">{t('app.all_pages')} ({scanResult.summary.total_issues} issue)</option>
                         {scanResult.pages.map((page) => {
                           const path = new URL(page.url).pathname || '/'
                           const titleBase = (page.page_title || '').split('|')[0].trim()
@@ -952,7 +981,7 @@ function App() {
               <div className="card overflow-hidden !p-0">
                 <div className="flex items-center justify-between px-3 py-2.5 border-b border-zinc-800/60">
                   <p className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-                    Issue ({displaySummary.total_issues})
+                    {t('issues.title')} ({displaySummary.total_issues})
                   </p>
                   {selectedPageId !== 'all' && (
                     <p className="text-[10px] text-cyan-400 truncate max-w-[160px]">
@@ -962,7 +991,7 @@ function App() {
                 </div>
 
                 {visibleIssues.length === 0 ? (
-                  <p className="px-3 py-6 text-center text-sm text-zinc-500">Nessuna issue con i filtri correnti.</p>
+                  <p className="px-3 py-6 text-center text-sm text-zinc-500">{t('issues.none_filtered')}</p>
                 ) : (
                   <div className="max-h-[calc(100vh-340px)] overflow-y-auto scrollbar-none">
                     {visibleIssues.map((issue) => {
@@ -978,10 +1007,10 @@ function App() {
                         : issue.impact === 'moderate' ? 'bg-amber-900/50 text-amber-300'
                         : 'bg-emerald-900/50 text-emerald-300'
                       const impactLabel =
-                        issue.impact === 'critical' ? 'Critico'
-                        : issue.impact === 'serious' ? 'Grave'
-                        : issue.impact === 'moderate' ? 'Medio'
-                        : 'Minore'
+                        issue.impact === 'critical' ? t('app.critical')
+                        : issue.impact === 'serious' ? t('app.serious')
+                        : issue.impact === 'moderate' ? t('app.moderate')
+                        : t('app.minor')
                       return (
                         <div
                           key={issue.issue_id}
@@ -1005,7 +1034,7 @@ function App() {
                                   disabled={loadingIssueId === issue.issue_id}
                                   className="rounded-md border border-zinc-600/60 bg-zinc-800/80 px-2 py-0.5 text-[10px] text-zinc-300 hover:border-cyan-400/50 hover:text-cyan-300 transition"
                                 >
-                                  {loadingIssueId === issue.issue_id ? '...' : '→ Risolvi'}
+                                  {loadingIssueId === issue.issue_id ? '...' : `→ ${t('remediation.solve')}`}
                                 </button>
                               </div>
                             </div>
@@ -1068,7 +1097,7 @@ function App() {
                             rel="noopener noreferrer"
                             className="text-xs text-cyan-400 underline hover:text-cyan-300"
                           >
-                            Documentazione →
+                            {t('app.documentation')} →
                           </a>
                         </div>
                         <p className="mt-1.5 text-base font-semibold text-zinc-100">
@@ -1086,7 +1115,7 @@ function App() {
 
                     {/* HTML snippet */}
                     <div>
-                      <p className="mb-2 text-[10px] uppercase tracking-[0.16em] text-zinc-500">Elemento coinvolto</p>
+                      <p className="mb-2 text-[10px] uppercase tracking-[0.16em] text-zinc-500">{t('issues.involved_element')}</p>
                       <pre className="code-block text-xs">{selectedIssue.html_snippet || '<no snippet>'}</pre>
                     </div>
 
@@ -1094,19 +1123,19 @@ function App() {
                     {activeIssueRemediation?.issueId === selectedIssue.issue_id ? (
                       <div>
                         <div className="mb-3 flex items-center gap-2">
-                          <p className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">Remediation</p>
+                          <p className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">{t('remediation.title')}</p>
                           <span className={`rounded-full px-2 py-0.5 text-[10px] ${remediationSource === 'ai' ? 'bg-emerald-900/40 text-emerald-300' : 'bg-amber-900/40 text-amber-300'}`}>
-                            {remediationSource === 'ai' ? 'AI' : 'Fallback locale'}
+                            {remediationSource === 'ai' ? 'AI' : t('remediation.local_fallback')}
                           </span>
                         </div>
                         <p className="mb-3 text-sm text-zinc-200">{activeIssueRemediation.explanation}</p>
                         <div className="grid gap-3 xl:grid-cols-2">
                           <div>
-                            <p className="mb-1.5 text-[10px] uppercase tracking-[0.16em] text-rose-400">Prima</p>
+                            <p className="mb-1.5 text-[10px] uppercase tracking-[0.16em] text-rose-400">{t('remediation.before')}</p>
                             <pre className="code-block text-xs">{activeIssueRemediation.before}</pre>
                           </div>
                           <div>
-                            <p className="mb-1.5 text-[10px] uppercase tracking-[0.16em] text-emerald-400">Dopo</p>
+                            <p className="mb-1.5 text-[10px] uppercase tracking-[0.16em] text-emerald-400">{t('remediation.after')}</p>
                             <pre className="code-block text-xs">{activeIssueRemediation.after}</pre>
                           </div>
                         </div>
@@ -1120,7 +1149,7 @@ function App() {
                         disabled={loadingIssueId === selectedIssue.issue_id}
                       >
                         <Sparkles size={14} />
-                        {loadingIssueId === selectedIssue.issue_id ? 'Analisi AI...' : 'Genera remediation AI'}
+                        {loadingIssueId === selectedIssue.issue_id ? t('app.loading_ai') : t('remediation.generate_ai')}
                       </button>
                     )}
                   </motion.div>
@@ -1136,12 +1165,12 @@ function App() {
         {/* ── SCANS ── */}
         {activeView === 'scans' && (
           <section className="card">
-            <p className="text-xs uppercase tracking-[0.16em] text-zinc-400">Galleria pagine analizzate</p>
+            <p className="text-xs uppercase tracking-[0.16em] text-zinc-400">{t('scans.gallery_title')}</p>
             <p className="mt-2 text-sm text-zinc-300">
-              Pagine nello scan corrente: <span className="text-cyan-200">{scanResult?.crawled_pages ?? 0}</span>
+              {t('scans.pages_in_scan')}: <span className="text-cyan-200">{scanResult?.crawled_pages ?? 0}</span>
             </p>
             <div className="mt-4 grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
-              {pageVisualStats.length === 0 && <p className="text-sm text-zinc-400">Nessuna pagina disponibile.</p>}
+              {pageVisualStats.length === 0 && <p className="text-sm text-zinc-400">{t('scans.no_pages')}</p>}
               {pageVisualStats.map(({ page, contrastIssues, criticalOrSerious }) => (
                 <button
                   key={page.page_id}
@@ -1157,9 +1186,9 @@ function App() {
                     <p className="truncate text-sm font-medium text-zinc-100">{page.page_title || page.url}</p>
                     <p className="mt-1 truncate text-xs text-zinc-400">{page.url}</p>
                     <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                      <span className="rounded-full bg-rose-900/40 px-2 py-1 text-rose-300">Critici/Gravi: {criticalOrSerious}</span>
-                      <span className="rounded-full bg-amber-900/40 px-2 py-1 text-amber-300">Contrasto: {contrastIssues}</span>
-                      <span className="rounded-full bg-cyan-900/40 px-2 py-1 text-cyan-300">Totale: {page.summary.total_issues}</span>
+                      <span className="rounded-full bg-rose-900/40 px-2 py-1 text-rose-300">{t('scans.critical_serious')}: {criticalOrSerious}</span>
+                      <span className="rounded-full bg-amber-900/40 px-2 py-1 text-amber-300">{t('scans.contrast')}: {contrastIssues}</span>
+                      <span className="rounded-full bg-cyan-900/40 px-2 py-1 text-cyan-300">{t('scans.total')}: {page.summary.total_issues}</span>
                     </div>
                   </div>
                 </button>
@@ -1167,10 +1196,10 @@ function App() {
             </div>
             {history.length > 0 && (
               <div className="mt-6">
-                <p className="mb-2 text-xs uppercase tracking-[0.16em] text-zinc-500">Storico dominio</p>
+                <p className="mb-2 text-xs uppercase tracking-[0.16em] text-zinc-500">{t('history.domain')}</p>
                 {history.map((item) => (
                   <div key={item.scan_id} className="mb-2 flex items-center justify-between rounded-lg bg-zinc-950/50 px-3 py-2 text-xs text-zinc-300">
-                    <span>{new Date(item.scanned_at).toLocaleString('it-IT')}</span>
+                    <span>{new Date(item.scanned_at).toLocaleString(language === 'en' ? 'en-US' : 'it-IT')}</span>
                     <span>Score {item.score}</span>
                   </div>
                 ))}
@@ -1183,7 +1212,7 @@ function App() {
         {activeView === 'readability' && (
           <section className="card">
             <div className="mb-4">
-              <p className="text-xs uppercase tracking-[0.16em] text-zinc-400">Leggibilità e qualità del contenuto</p>
+              <p className="text-xs uppercase tracking-[0.16em] text-zinc-400">{t('readability.section_title')}</p>
               <p className="mt-1 text-xs text-zinc-500">
                 WCAG 3.1.5 (Reading Level, AAA) · WCAG 2.4.4 (Link Purpose, AA)
               </p>
@@ -1205,7 +1234,7 @@ function App() {
             <aside className="space-y-3">
               {selectedIssue ? (
                 <section className="card">
-                  <p className="text-xs uppercase tracking-[0.16em] text-zinc-400">Issue selezionata</p>
+                  <p className="text-xs uppercase tracking-[0.16em] text-zinc-400">{t('issues.selected')}</p>
                   <p className="mt-2 text-sm font-semibold text-zinc-100">{renderWithAriaTooltip(translateHelp(selectedIssue.rule_id, selectedIssue.help))}</p>
                   <p className="mt-1 font-mono text-xs text-zinc-500">{selectedIssue.rule_id}</p>
                   <pre className="code-block mt-3 text-xs">{selectedIssue.html_snippet || '<no snippet>'}</pre>
@@ -1216,12 +1245,12 @@ function App() {
                     disabled={loadingIssueId === selectedIssue.issue_id}
                   >
                     <Sparkles size={14} />
-                    {loadingIssueId === selectedIssue.issue_id ? 'Analisi AI...' : 'Genera remediation AI'}
+                    {loadingIssueId === selectedIssue.issue_id ? t('app.loading_ai') : t('remediation.generate_ai')}
                   </button>
                 </section>
               ) : (
                 <section className="card">
-                  <p className="text-sm text-zinc-400">Select an issue from the Dashboard to generate the AI remediation.</p>
+                  <p className="text-sm text-zinc-400">Select an issue from the {t('app.title')} to generate the AI remediation.</p>
                 </section>
               )}
 
@@ -1312,7 +1341,7 @@ function App() {
                       className="action-btn shrink-0 px-3"
                       aria-label="Invia messaggio"
                     >
-                      <SendHorizonal size={14} />
+                      <SendHorizontal size={14} />
                     </button>
                   </form>
                 </section>
@@ -1353,15 +1382,38 @@ function App() {
               transition={{ duration: 0.24, ease: 'easeOut' }}
               className="w-full max-w-4xl rounded-[30px] border border-cyan-900/35 bg-gradient-to-b from-[#0a1222]/95 via-[#0a1324]/95 to-[#070c17]/96 p-6 shadow-[0_36px_140px_rgba(2,10,28,0.7)] md:p-10"
             >
+              <div className="mb-4 flex justify-end">
+                <div className="flex items-center gap-1 rounded-xl border border-cyan-700/45 bg-zinc-900/80 p-1" aria-label="Selettore lingua splash">
+                  <span className="px-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400">
+                    {language === 'it' ? 'Lingua' : 'Language'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setLanguage('it')}
+                    className={`tab-btn px-2.5 ${language === 'it' ? ' tab-btn--active' : ''}`}
+                    title="Passa a Italiano"
+                  >
+                    Italiano
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLanguage('en')}
+                    className={`tab-btn px-2.5 ${language === 'en' ? ' tab-btn--active' : ''}`}
+                    title="Switch to English"
+                  >
+                    English
+                  </button>
+                </div>
+              </div>
+
               <div className="mx-auto max-w-3xl text-center">
                 <h1 className="mt-1 text-3xl font-extrabold leading-tight text-zinc-100 md:text-5xl">
-                  AccessCheck analizza l&apos;accessibilita
+                  {t('intro.title.line1')}
                   <br />
-                  of any site <span className="text-cyan-300">in seconds</span>
+                  {t('intro.title.line2')} <span className="text-cyan-300">{t('intro.title.highlight')}</span>
                 </h1>
                 <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-400 md:text-xl">
-                  Incolla un URL e AccessCheck esegue una scansione WCAG 2.1 AA completa, con screenshot annotato,
-                  remediation AI e report esportabile.
+                  {t('intro.subtitle')}
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
@@ -1380,27 +1432,27 @@ function App() {
                     <div className="mb-3 inline-flex rounded-lg border border-cyan-700/45 bg-cyan-950/45 p-2 text-cyan-300">
                       <Monitor size={16} />
                     </div>
-                    <p className="text-xl font-semibold text-zinc-100">Screenshot annotato</p>
+                    <p className="text-xl font-semibold text-zinc-100">{t('intro.feature.screenshot.title')}</p>
                     <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                      Overlay visivo degli errori direttamente sulla pagina analizzata.
+                      {t('intro.feature.screenshot.desc')}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-zinc-700/65 bg-zinc-900/45 p-4">
                     <div className="mb-3 inline-flex rounded-lg border border-emerald-700/45 bg-emerald-950/45 p-2 text-emerald-300">
                       <Sparkles size={16} />
                     </div>
-                    <p className="text-xl font-semibold text-zinc-100">AI Remediation</p>
+                    <p className="text-xl font-semibold text-zinc-100">{t('intro.feature.ai.title')}</p>
                     <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                      Fix pronti all&apos;uso generati dal modello locale, con prima/dopo contestuale.
+                      {t('intro.feature.ai.desc')}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-zinc-700/65 bg-zinc-900/45 p-4">
                     <div className="mb-3 inline-flex rounded-lg border border-orange-700/45 bg-orange-950/45 p-2 text-orange-300">
                       <Target size={16} />
                     </div>
-                    <p className="text-xl font-semibold text-zinc-100">Principi POUR</p>
+                    <p className="text-xl font-semibold text-zinc-100">{t('intro.feature.pour.title')}</p>
                     <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                      Score divided by Perceivable, Operable, Understandable and Robust.
+                      {t('intro.feature.pour.desc')}
                     </p>
                   </div>
                 </div>
@@ -1408,15 +1460,15 @@ function App() {
                 <div className="mt-8 grid grid-cols-3 gap-2.5 border-t border-zinc-700/65 pt-5 text-center">
                   <div>
                     <p className="text-2xl font-extrabold text-zinc-100">WCAG 2.1</p>
-                    <p className="text-sm text-zinc-500">Standard supportato</p>
+                    <p className="text-sm text-zinc-500">{t('intro.stats.standard')}</p>
                   </div>
                   <div>
                     <p className="text-2xl font-extrabold text-zinc-100">AA + AAA</p>
-                    <p className="text-sm text-zinc-500">Compliance levels</p>
+                    <p className="text-sm text-zinc-500">{t('intro.stats.compliance')}</p>
                   </div>
                   <div>
                     <p className="text-2xl font-extrabold text-zinc-100">100%</p>
-                    <p className="text-sm text-zinc-500">Locale &amp; privato</p>
+                    <p className="text-sm text-zinc-500">{t('intro.stats.privacy')}</p>
                   </div>
                 </div>
 
@@ -1425,7 +1477,7 @@ function App() {
                   onClick={() => setShowIntroLayer(false)}
                   className="action-btn mt-8 inline-flex px-6 py-3 text-sm md:text-base"
                 >
-                  <ShieldCheck size={16} /> Analizza sito
+                  <ShieldCheck size={16} /> {t('intro.cta')}
                 </button>
               </div>
             </motion.div>

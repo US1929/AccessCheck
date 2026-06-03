@@ -2,6 +2,7 @@ import os
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 import httpx
 
@@ -89,6 +90,29 @@ def _build_node_context(rule_id: str, node_data: dict | None) -> str:
     return "\n".join(lines)
 
 
+def _normalize_tags(raw_tags: Any) -> list[str]:
+    """Normalizza wcag_tags in una lista piatta di stringhe."""
+    if not raw_tags:
+        return []
+
+    normalized: list[str] = []
+
+    def _walk(value: Any) -> None:
+        if isinstance(value, str):
+            if value:
+                normalized.append(value)
+            return
+        if isinstance(value, (list, tuple, set)):
+            for item in value:
+                _walk(item)
+            return
+        if value is not None:
+            normalized.append(str(value))
+
+    _walk(raw_tags)
+    return normalized
+
+
 class LMStudioClient:
     def __init__(self) -> None:
         self.base_url = os.getenv("LM_STUDIO_URL", "http://localhost:1234/v1")
@@ -153,6 +177,7 @@ class LMStudioClient:
         return response.json()
 
     async def generate_remediation(self, request: RemediationRequest) -> RemediationResponse:
+        wcag_tags = _normalize_tags(request.wcag_tags)
         wcag_context = _build_wcag_context(request.rule_id)
         wcag_block = f"\n--- KNOWLEDGE BASE WCAG ---\n{wcag_context}\n--- FINE KNOWLEDGE BASE ---\n" if wcag_context else ""
 
@@ -178,7 +203,7 @@ class LMStudioClient:
 
         user_prompt = (
             f"Regola violata: {request.rule_id}\n"
-            f"Tag WCAG: {', '.join(request.wcag_tags)}\n"
+            f"Tag WCAG: {', '.join(wcag_tags)}\n"
             f"Ruolo target: {request.target_role}\n"
             f"{wcag_block}"
             f"{_build_node_context(request.rule_id, request.node_data)}\n"
@@ -216,6 +241,7 @@ class LMStudioClient:
         )
 
     async def generate_chat_response(self, request: ChatRequest) -> ChatResponse:
+        wcag_tags = _normalize_tags(request.wcag_tags)
         wcag_context = _build_wcag_context(request.rule_id) if request.rule_id else ""
         wcag_block = f"\n--- KNOWLEDGE BASE WCAG ---\n{wcag_context}\n--- FINE KNOWLEDGE BASE ---\n" if wcag_context else ""
 
@@ -224,7 +250,7 @@ class LMStudioClient:
             issue_ctx = (
                 f"\nCONTESTO ISSUE CORRENTE:\n"
                 f"  Regola: {request.rule_id}\n"
-                f"  Tag WCAG: {', '.join(request.wcag_tags)}\n"
+                f"  Tag WCAG: {', '.join(wcag_tags)}\n"
                 f"  HTML fallato: {request.html_snippet[:400]}\n"
                 f"  Ruolo target: {request.target_role}\n"
                 f"{_build_node_context(request.rule_id, request.node_data)}\n"
@@ -265,7 +291,7 @@ class LMStudioClient:
         return ChatResponse(reply=reply)
 
     async def generate_simplification(self, request: SimplifyRequest) -> SimplifyResponse:
-        """Chiede al modello di semplificare un blocco di testo per migliorare il Gulpease."""
+        """Chiede al modello di semplificare un blocco di testo migliorando la leggibilità."""
         import re
 
         def _gulpease_local(text: str) -> float:
@@ -276,9 +302,28 @@ class LMStudioClient:
             chars = sum(len(w) for w in words)
             return round(89 - (chars / len(words)) * 10 + (sentences / len(words)) * 300, 1)
 
+        def _flesch_local(text: str) -> float:
+            words = [w for w in re.split(r"\W+", text) if w]
+            if not words:
+                return 0.0
+            sentences = max(1, len(re.findall(r"[.!?…]+", text)))
+
+            def _count_syllables(word: str) -> int:
+                w = re.sub(r"[^a-z]", "", word.lower())
+                if not w:
+                    return 1
+                groups = re.findall(r"[aeiouy]+", w)
+                count = len(groups)
+                if w.endswith("e") and count > 1:
+                    count -= 1
+                return max(1, count)
+
+            syllables = sum(_count_syllables(w) for w in words)
+            return round(206.835 - 1.015 * (len(words) / sentences) - 84.6 * (syllables / len(words)), 1)
+
         system_prompt = (
             "You are an expert in clear and accessible communication. "
-            "You receive a block of web text with a low Gulpease score (low readability). "
+            "You receive a block of web text with a low readability score. "
             "You must rewrite it in a simpler way following these rules:\n"
             "- Use short sentences (max 20 words per sentence).\n"
             "- Prefer common and short words.\n"
@@ -290,9 +335,13 @@ class LMStudioClient:
             "  notes: brief notes on the changes made (max 2 sentences)"
         )
 
+        is_english = request.lang.lower().startswith("en")
+        metric_name = "Flesch Reading Ease" if is_english else "Gulpease"
+        difficulty = "hard" if request.readability_score < 60 else "medium"
+
         user_prompt = (
-            f"Punteggio Gulpease attuale: {request.gulpease_score:.1f}/100 "
-            f"({'difficile' if request.gulpease_score < 60 else 'medio'})\n\n"
+            f"Current {metric_name} score: {request.readability_score:.1f}/100 "
+            f"({difficulty})\n\n"
             f"Testo originale:\n{request.text}"
         )
 
@@ -315,11 +364,12 @@ class LMStudioClient:
         raw_content = data["choices"][0]["message"]["content"]
         parsed = self._extract_json(raw_content)
         simplified = parsed.get("simplified_text", request.text)
+        score_after = _flesch_local(simplified) if is_english else _gulpease_local(simplified)
         return SimplifyResponse(
             original_text=request.text,
             simplified_text=simplified,
-            gulpease_before=request.gulpease_score,
-            gulpease_after=_gulpease_local(simplified),
+            readability_score_before=request.readability_score,
+            readability_score_after=score_after,
         )
 
     async def analyze_login_form(self, form_html: str, current_url: str) -> dict:

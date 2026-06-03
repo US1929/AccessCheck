@@ -37,7 +37,7 @@ class ReadabilityBlock(BaseModel):
     text_preview: str          # prime 80 char del testo (per UI)
     text_full: str             # testo completo (per AI simplification)
     word_count: int
-    gulpease: float            # 0-100, soglia ≥ 60 per livello scolastico
+    readability_score: float            # 0-100, soglia ≥ 60 per livello scolastico
     level: str                 # "easy" | "medium" | "hard"
     selector: str              # CSS selector del nodo DOM
 
@@ -52,7 +52,8 @@ class LinkQualityIssue(BaseModel):
 class ReadabilityResult(BaseModel):
     """Analisi di leggibilità Gulpease per una pagina."""
     page_url: str
-    avg_gulpease: float
+    avg_readability: float
+    readability_type: Literal["Gulpease", "Flesch"] = "Gulpease"
     overall_level: str                                  # "easy" | "medium" | "hard"
     blocks: list[ReadabilityBlock] = Field(default_factory=list)
     vague_links: list[LinkQualityIssue] = Field(default_factory=list)
@@ -62,15 +63,16 @@ class ReadabilityResult(BaseModel):
 
 class SimplifyRequest(BaseModel):
     text: str
-    gulpease_score: float
+    readability_score: float
+    lang: str = "it"
     page_url: str = ""
 
 
 class SimplifyResponse(BaseModel):
     original_text: str
     simplified_text: str
-    gulpease_before: float
-    gulpease_after: float
+    readability_score_before: float
+    readability_score_after: float
 
 
 class ScanSummary(BaseModel):
@@ -238,6 +240,7 @@ class RemediationRequest(BaseModel):
     html_snippet: str
     target_role: Literal["developer", "designer"] = "developer"
     node_data: dict | None = None
+    lang: str = "it"
 
 
 class RemediationResponse(BaseModel):
@@ -259,6 +262,7 @@ class ChatRequest(BaseModel):
     html_snippet: str = ""
     target_role: Literal["developer", "designer"] = "developer"
     node_data: dict | None = None
+    lang: str = "it"
 
 
 class ChatResponse(BaseModel):

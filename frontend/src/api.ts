@@ -70,6 +70,7 @@ export async function remediateIssue(payload: {
   html_snippet: string
   target_role: 'developer' | 'designer'
   node_data?: Record<string, unknown> | null
+  lang?: string
 }): Promise<RemediationResponse> {
   const response = await fetch(`${API_BASE_URL}/api/remediate`, {
     method: 'POST',
@@ -92,6 +93,7 @@ export async function chatWithAI(payload: {
   html_snippet?: string
   target_role?: 'developer' | 'designer'
   node_data?: Record<string, unknown> | null
+  lang?: string
 }): Promise<ChatResponse> {
   const response = await fetch(`${API_BASE_URL}/api/chat`, {
     method: 'POST',
@@ -109,8 +111,9 @@ export async function chatWithAI(payload: {
 
 export async function simplifyText(payload: {
   text: string
-  gulpease_score: number
+  readability_score: number
   page_url?: string
+  lang?: string
 }): Promise<SimplifyResponse> {
   const response = await fetch(`${API_BASE_URL}/api/simplify`, {
     method: 'POST',

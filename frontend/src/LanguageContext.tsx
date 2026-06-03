@@ -1,0 +1,258 @@
+import { createContext, useContext, useState } from 'react';
+import type { ReactNode } from 'react';
+
+type Language = 'it' | 'en';
+
+interface LanguageContextType {
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  t: (key: string) => string;
+}
+
+const translations: Record<Language, Record<string, string>> = {
+  en: {
+    'app.title': 'AccessCheck',
+    'app.url_placeholder': 'Target URL (e.g. https://example.com)',
+    'app.run_scan': 'Run scan',
+    'app.stop_scan': 'Stop scan',
+    'app.manual_login': 'Manual Login',
+    'app.ai_auto_login': 'AI Auto-login',
+    'app.total_issues': 'Total Issues',
+    'app.critical': 'Critical',
+    'app.serious': 'Serious',
+    'app.moderate': 'Moderate',
+    'app.minor': 'Minor',
+    'app.fallback_remediations': 'Fallback remediations',
+    'app.loading_ai': 'Waiting for AI analysis...',
+    'table.rule': 'Rule',
+    'table.impact': 'Impact',
+    'table.element': 'Element',
+    'table.details': 'Details',
+    'score.title': 'Accessibility Score',
+    'score.subtitle': '100 means no critical issues',
+    'readability.title': 'Content readability',
+    'readability.avg': 'Average readability',
+    'readability.blocks': 'Text blocks',
+    'readability.words': 'words',
+    'readability.level.easy': 'Easy',
+    'readability.level.medium': 'Medium',
+    'readability.level.hard': 'Hard',
+    'readability.level.very_hard': 'Very Hard',
+    'readability.all_easy': 'All blocks have a high score (Easy).',
+    'screenshot.title': 'Visual Context',
+    'screenshot.run_scan': 'Run a scan to view the screenshot.',
+    'screenshot.no_page_loaded': 'no page loaded',
+    'screenshot.mapped_issues': 'mapped issues',
+    'screenshot.contrast': 'contrast',
+    'remediation.apply': 'Apply Fix',
+    'remediation.original': 'Original HTML',
+    'remediation.fixed': 'Fixed HTML/CSS',
+    'remediation.notes': 'AI Notes',
+    'chat.placeholder': 'Ask a question...',
+    'chat.send': 'Send',
+    'error.network': 'Network error',
+    'error.unknown': 'Unknown error',
+    'app.language': 'Language',
+    'app.restricted_site': 'Restricted site',
+    'app.advanced_options': 'Advanced options',
+    'app.all_pages': 'All pages',
+    'app.export_json': 'Export JSON',
+    'app.documentation': 'Documentation',
+    'nav.readability': 'Readability',
+    'status.aa_compliant': 'AA compliant',
+    'status.partially_compliant': 'Partially compliant',
+    'status.non_compliant': 'Non-compliant',
+    'dashboard.page_to_analyze': 'Page to analyze',
+    'dashboard.page_to_analyze_help': 'Select a page to see specific issues, screenshot overlays, and accessibility details.',
+    'dashboard.single_page_help': 'Single-page scan: all issues refer to this page.',
+    'issues.none_filtered': 'No issues with current filters.',
+    'issues.title': 'Issues',
+    'issues.involved_element': 'Involved element',
+    'issues.selected': 'Selected issue',
+    'history.domain': 'Domain history',
+    'remediation.solve': 'Fix',
+    'remediation.title': 'Remediation',
+    'remediation.local_fallback': 'Local fallback',
+    'remediation.before': 'Before',
+    'remediation.after': 'After',
+    'remediation.generate_ai': 'Generate AI remediation',
+    'scans.gallery_title': 'Analyzed pages gallery',
+    'scans.pages_in_scan': 'Pages in current scan',
+    'scans.no_pages': 'No pages available.',
+    'scans.critical_serious': 'Critical/Serious',
+    'scans.contrast': 'Contrast',
+    'scans.total': 'Total',
+    'readability.section_title': 'Readability and content quality',
+    'readability.no_data': 'No readability data available for this scan.',
+    'readability.processing': 'Processing...',
+    'readability.simplify': 'Simplify with AI',
+    'readability.simplified': 'Simplified',
+    'readability.collapse_text': 'Collapse text',
+    'readability.expand_text': 'Expand text',
+    'readability.full_text': 'Full text',
+    'readability.original': 'Original',
+    'readability.simplified_version': 'Simplified version',
+    'readability.easy_count': 'easy',
+    'readability.medium_count': 'medium',
+    'readability.hard_count': 'hard',
+    'readability.vague_links': 'Non-descriptive links',
+    'readability.found': 'found',
+    'readability.text_blocks': 'Text blocks',
+    'readability.only_medium_hard': 'only medium/hard',
+    'readability.hide_easy': 'Hide easy',
+    'readability.show_all': 'Show all',
+    'intro.title.line1': 'AccessCheck scans accessibility',
+    'intro.title.line2': 'of any site',
+    'intro.title.highlight': 'in seconds',
+    'intro.subtitle': 'Paste a URL and AccessCheck runs a full WCAG 2.1 AA scan, with annotated screenshot, AI remediation, and exportable report.',
+    'intro.feature.screenshot.title': 'Annotated screenshot',
+    'intro.feature.screenshot.desc': 'Visual overlay of issues directly on the analyzed page.',
+    'intro.feature.ai.title': 'AI Remediation',
+    'intro.feature.ai.desc': 'Ready-to-use fixes generated by the local model, with contextual before/after.',
+    'intro.feature.pour.title': 'POUR principles',
+    'intro.feature.pour.desc': 'Scores split by Perceivable, Operable, Understandable, and Robust.',
+    'intro.stats.standard': 'Supported standard',
+    'intro.stats.compliance': 'Compliance levels',
+    'intro.stats.privacy': 'Local and private',
+    'intro.cta': 'Analyze site'
+  },
+  it: {
+    'app.title': 'AccessCheck',
+    'app.url_placeholder': 'URL (es. https://example.com)',
+    'app.run_scan': 'Avvia scansione',
+    'app.stop_scan': 'Ferma scansione',
+    'app.manual_login': 'Login Manuale',
+    'app.ai_auto_login': 'Auto-login IA',
+    'app.total_issues': 'Problemi Totali',
+    'app.critical': 'Critici',
+    'app.serious': 'Gravi',
+    'app.moderate': 'Moderati',
+    'app.minor': 'Minori',
+    'app.fallback_remediations': 'Soluzioni di fallback',
+    'app.loading_ai': 'In attesa dell\'analisi IA...',
+    'table.rule': 'Regola',
+    'table.impact': 'Impatto',
+    'table.element': 'Elemento',
+    'table.details': 'Dettagli',
+    'score.title': 'Punteggio Accessibilità',
+    'score.subtitle': '100 significa nessun problema critico',
+    'readability.title': 'Leggibilità del contenuto',
+    'readability.avg': 'Leggibilità media',
+    'readability.blocks': 'Blocchi di testo',
+    'readability.words': 'parole',
+    'readability.level.easy': 'Facile',
+    'readability.level.medium': 'Medio',
+    'readability.level.hard': 'Difficile',
+    'readability.level.very_hard': 'Molto Difficile',
+    'readability.all_easy': 'Tutti i blocchi hanno un punteggio alto (Facile).',
+    'screenshot.title': 'Contesto Visivo',
+    'screenshot.run_scan': 'Esegui una scansione per visualizzare lo screenshot.',
+    'screenshot.no_page_loaded': 'nessuna pagina caricata',
+    'screenshot.mapped_issues': 'issue mappate',
+    'screenshot.contrast': 'contrasto',
+    'remediation.apply': 'Applica Fix',
+    'remediation.original': 'HTML Originale',
+    'remediation.fixed': 'HTML/CSS Corretto',
+    'remediation.notes': 'Note IA',
+    'chat.placeholder': 'Fai una domanda...',
+    'chat.send': 'Invia',
+    'error.network': 'Errore di rete',
+    'error.unknown': 'Errore sconosciuto',
+    'app.language': 'Lingua',
+    'app.restricted_site': 'Sito con accesso riservato',
+    'app.advanced_options': 'Opzioni avanzate',
+    'app.all_pages': 'Tutte le pagine',
+    'app.export_json': 'Esporta JSON',
+    'app.documentation': 'Documentazione',
+    'nav.readability': 'Leggibilita',
+    'status.aa_compliant': 'Conforme AA',
+    'status.partially_compliant': 'Parzialmente conforme',
+    'status.non_compliant': 'Non conforme',
+    'dashboard.page_to_analyze': 'Pagina da analizzare',
+    'dashboard.page_to_analyze_help': 'Seleziona una pagina per vedere issue specifiche, overlay dello screenshot e dettagli dei problemi di accessibilita.',
+    'dashboard.single_page_help': 'Scansione su pagina singola: tutte le issue si riferiscono a questa pagina.',
+    'issues.none_filtered': 'Nessuna issue con i filtri correnti.',
+    'issues.title': 'Issue',
+    'issues.involved_element': 'Elemento coinvolto',
+    'issues.selected': 'Issue selezionata',
+    'history.domain': 'Storico dominio',
+    'remediation.solve': 'Risolvi',
+    'remediation.title': 'Remediation',
+    'remediation.local_fallback': 'Fallback locale',
+    'remediation.before': 'Prima',
+    'remediation.after': 'Dopo',
+    'remediation.generate_ai': 'Genera remediation AI',
+    'scans.gallery_title': 'Galleria pagine analizzate',
+    'scans.pages_in_scan': 'Pagine nello scan corrente',
+    'scans.no_pages': 'Nessuna pagina disponibile.',
+    'scans.critical_serious': 'Critici/Gravi',
+    'scans.contrast': 'Contrasto',
+    'scans.total': 'Totale',
+    'readability.section_title': 'Leggibilita e qualita del contenuto',
+    'readability.no_data': 'Nessun dato di leggibilita disponibile per questa scansione.',
+    'readability.processing': 'Elaborazione...',
+    'readability.simplify': 'Semplifica con AI',
+    'readability.simplified': 'Semplificato',
+    'readability.collapse_text': 'Comprimi testo',
+    'readability.expand_text': 'Espandi testo',
+    'readability.full_text': 'Testo completo',
+    'readability.original': 'Originale',
+    'readability.simplified_version': 'Versione semplificata',
+    'readability.easy_count': 'facili',
+    'readability.medium_count': 'medi',
+    'readability.hard_count': 'difficili',
+    'readability.vague_links': 'Link non descrittivi',
+    'readability.found': 'trovati',
+    'readability.text_blocks': 'Blocchi testuali',
+    'readability.only_medium_hard': 'solo medio/difficili',
+    'readability.hide_easy': 'Nascondi facili',
+    'readability.show_all': 'Mostra tutti',
+    'intro.title.line1': 'AccessCheck analizza l\'accessibilita',
+    'intro.title.line2': 'di qualsiasi sito',
+    'intro.title.highlight': 'in pochi secondi',
+    'intro.subtitle': 'Incolla un URL e AccessCheck esegue una scansione WCAG 2.1 AA completa, con screenshot annotato, remediation AI e report esportabile.',
+    'intro.feature.screenshot.title': 'Screenshot annotato',
+    'intro.feature.screenshot.desc': 'Overlay visivo degli errori direttamente sulla pagina analizzata.',
+    'intro.feature.ai.title': 'AI Remediation',
+    'intro.feature.ai.desc': 'Fix pronti all\'uso generati dal modello locale, con prima/dopo contestuale.',
+    'intro.feature.pour.title': 'Principi POUR',
+    'intro.feature.pour.desc': 'Punteggi divisi per Perceivable, Operable, Understandable e Robust.',
+    'intro.stats.standard': 'Standard supportato',
+    'intro.stats.compliance': 'Livelli di conformita',
+    'intro.stats.privacy': 'Locale e privato',
+    'intro.cta': 'Analizza sito'
+  }
+};
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  // Read initial language from localStorage or default to 'it'
+  const [language, setLanguageState] = useState<Language>(() => {
+    const saved = localStorage.getItem('accesscheck_lang');
+    return (saved === 'it' || saved === 'en') ? saved : 'it';
+  });
+
+  const setLanguage = (lang: Language) => {
+    localStorage.setItem('accesscheck_lang', lang);
+    setLanguageState(lang);
+  };
+
+  const t = (key: string): string => {
+    return translations[language][key] || key;
+  };
+
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+export function useLanguage() {
+  const context = useContext(LanguageContext);
+  if (context === undefined) {
+    throw new Error('useLanguage must be used within a LanguageProvider');
+  }
+  return context;
+}

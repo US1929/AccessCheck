@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Sparkles, Loader2, ChevronDown, ChevronUp, AlertTriangle, Link } from 'lucide-react'
 import type { ReadabilityBlock, ReadabilityResult, SimplifyResponse } from '../types'
 import { simplifyText } from '../api'
+import { useLanguage } from '../LanguageContext'
 
 interface Props {
   readability: ReadabilityResult[]
@@ -20,7 +21,7 @@ const LEVEL_BG: Record<string, string> = {
 }
 const LEVEL_LABEL: Record<string, string> = {
   easy: 'Easy',
-  medium: 'Moderateum',
+  medium: 'Moderate',
   hard: 'Difficult',
 }
 
@@ -48,10 +49,13 @@ function GulpeaseBar({ value, size = 'normal' }: { value: number; size?: 'normal
 function BlockCard({
   block,
   pageUrl,
+  readabilityType,
 }: {
   block: ReadabilityBlock
   pageUrl: string
+  readabilityType: 'Gulpease' | 'Flesch'
 }) {
+  const { t } = useLanguage()
   const [expanded, setExpanded] = useState(false)
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<SimplifyResponse | null>(null)
@@ -66,19 +70,20 @@ function BlockCard({
     try {
       const res = await simplifyText({
         text: block.text_full,
-        gulpease_score: block.gulpease,
+        readability_score: block.readability_score,
         page_url: pageUrl,
+        lang: readabilityType === 'Flesch' ? 'en' : 'it',
       })
       setResult(res)
       setExpanded(true)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Errore sconosciuto')
+      setError(e instanceof Error ? e.message : t('error.unknown'))
     } finally {
       setLoading(false)
     }
   }
 
-  const delta = result ? result.gulpease_after - result.gulpease_before : 0
+  const delta = result ? result.readability_score_after - result.readability_score_before : 0
 
   return (
     <div className={`rounded-xl border p-4 flex flex-col gap-3 ${LEVEL_BG[block.level]}`}>
@@ -90,7 +95,7 @@ function BlockCard({
           >
             {LEVEL_LABEL[block.level]}
           </span>
-          <span className="text-xs text-zinc-500 flex-shrink-0">{block.word_count} parole</span>
+          <span className="text-xs text-zinc-500 flex-shrink-0">{block.word_count} {t('readability.words')}</span>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           {canSimplify && !result && (
@@ -104,19 +109,19 @@ function BlockCard({
               ) : (
                 <Sparkles className="w-3.5 h-3.5" />
               )}
-              {loading ? 'Elaborazione…' : 'Simplify with AI'}
+              {loading ? t('readability.processing') : t('readability.simplify')}
             </button>
           )}
           {result && (
             <span className="text-xs text-emerald-400 flex items-center gap-1">
               <Sparkles className="w-3 h-3" />
-              Semplificato
+              {t('readability.simplified')}
             </span>
           )}
           <button
             onClick={() => setExpanded(v => !v)}
             className="text-zinc-500 hover:text-zinc-300 transition-colors"
-            aria-label={expanded ? 'Comprimi testo' : 'Espandi testo'}
+            aria-label={expanded ? t('readability.collapse_text') : t('readability.expand_text')}
           >
             {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
@@ -125,8 +130,8 @@ function BlockCard({
 
       {/* Gulpease bar */}
       <div>
-        <div className="text-xs text-zinc-500 mb-1">Gulpease</div>
-        <GulpeaseBar value={block.gulpease} />
+        <div className="text-xs text-zinc-500 mb-1">{readabilityType || 'Gulpease'}</div>
+        <GulpeaseBar value={block.readability_score} />
       </div>
 
       {/* Preview (always visible) */}
@@ -143,7 +148,7 @@ function BlockCard({
           {/* Full original text */}
           {!result && (
             <div>
-              <div className="text-xs font-semibold text-zinc-400 mb-1">Testo completo</div>
+              <div className="text-xs font-semibold text-zinc-400 mb-1">{t('readability.full_text')}</div>
               <p className="text-xs text-zinc-300 leading-relaxed whitespace-pre-wrap">
                 {block.text_full}
               </p>
@@ -156,12 +161,12 @@ function BlockCard({
               {/* Original */}
               <div className="rounded-lg bg-zinc-900/60 border border-zinc-700/50 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-zinc-400">Originale</span>
+                  <span className="text-xs font-semibold text-zinc-400">{t('readability.original')}</span>
                   <span className={`text-xs font-bold ${block.level === 'hard' ? 'text-rose-400' : 'text-amber-400'}`}>
-                    G: {result.gulpease_before}
+                    {readabilityType === 'Flesch' ? 'F' : 'G'}: {result.readability_score_before}
                   </span>
                 </div>
-                <GulpeaseBar value={result.gulpease_before} />
+                <GulpeaseBar value={result.readability_score_before} />
                 <p className="mt-2 text-xs text-zinc-400 leading-relaxed whitespace-pre-wrap">
                   {result.original_text}
                 </p>
@@ -170,15 +175,15 @@ function BlockCard({
               {/* Simplified */}
               <div className="rounded-lg bg-emerald-950/40 border border-emerald-700/30 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-emerald-400">Versione semplificata</span>
+                  <span className="text-xs font-semibold text-emerald-400">{t('readability.simplified_version')}</span>
                   <span className="text-xs font-bold text-emerald-400">
-                    G: {result.gulpease_after}
+                    {readabilityType === 'Flesch' ? 'F' : 'G'}: {result.readability_score_after}
                     {delta > 0 && (
                       <span className="ml-1 text-emerald-300 text-[11px]">+{delta.toFixed(1)}</span>
                     )}
                   </span>
                 </div>
-                <GulpeaseBar value={result.gulpease_after} />
+                <GulpeaseBar value={result.readability_score_after} />
                 <p className="mt-2 text-xs text-emerald-100 leading-relaxed whitespace-pre-wrap">
                   {result.simplified_text}
                 </p>
@@ -201,13 +206,14 @@ function BlockCard({
 
 // ─── Main panel ───────────────────────────────────────────────────────────────
 export default function ReadabilityPanel({ readability }: Props) {
+  const { t } = useLanguage()
   const [selectedPage, setSelectedPage] = useState(0)
   const [showAll, setShowAll] = useState(false)
 
   if (!readability || readability.length === 0) {
     return (
       <div className="flex items-center justify-center h-40 text-zinc-500 text-sm">
-        Nessun dato di leggibilità disponibile per questa scansione.
+        {t('readability.no_data')}
       </div>
     )
   }
@@ -252,36 +258,36 @@ export default function ReadabilityPanel({ readability }: Props) {
             <p className="text-xs text-zinc-500 mb-0.5">
               {page.page_url.replace(/^https?:\/\/[^/]+/, '') || '/'}
             </p>
-            <h3 className="text-sm font-semibold text-zinc-200">Leggibilità media — Gulpease</h3>
+            <h3 className="text-sm font-semibold text-zinc-200">{t('readability.avg')} — {page.readability_type || 'Gulpease'}</h3>
           </div>
           <div className="text-right">
             <span className={`text-2xl font-bold ${LEVEL_COLOR[page.overall_level]}`}>
-              {page.avg_gulpease}
+              {page.avg_readability}
             </span>
             <p className={`text-xs font-semibold ${LEVEL_COLOR[page.overall_level]}`}>
               {LEVEL_LABEL[page.overall_level]}
             </p>
           </div>
         </div>
-        <GulpeaseBar value={page.avg_gulpease} size="large" />
+        <GulpeaseBar value={page.avg_readability} size="large" />
         <div className="flex gap-4 mt-4 text-xs text-zinc-500">
           <span>
             <span className="text-emerald-400 font-semibold">
               {page.blocks.filter(b => b.level === 'easy').length}
             </span>{' '}
-            facili
+            {t('readability.easy_count')}
           </span>
           <span>
             <span className="text-amber-400 font-semibold">
               {page.blocks.filter(b => b.level === 'medium').length}
             </span>{' '}
-            medi
+            {t('readability.medium_count')}
           </span>
           <span>
             <span className="text-rose-400 font-semibold">
               {page.blocks.filter(b => b.level === 'hard').length}
             </span>{' '}
-            difficili
+            {t('readability.hard_count')}
           </span>
           <span className="ml-auto text-zinc-600">WCAG {page.wcag_criterion} ({page.wcag_level})</span>
         </div>
@@ -292,9 +298,9 @@ export default function ReadabilityPanel({ readability }: Props) {
         <div className="rounded-xl border border-amber-700/40 bg-amber-900/20 p-4">
           <div className="flex items-center gap-2 mb-3">
             <Link className="w-4 h-4 text-amber-400" />
-            <span className="text-sm font-semibold text-amber-300">Link non descrittivi</span>
+            <span className="text-sm font-semibold text-amber-300">{t('readability.vague_links')}</span>
             <span className="text-xs bg-amber-900/60 text-amber-300 px-2 py-0.5 rounded-full ml-auto">
-              WCAG 2.4.4 — {page.vague_links.length} trovati
+              WCAG 2.4.4 — {page.vague_links.length} {t('readability.found')}
             </span>
           </div>
           <div className="flex flex-col gap-2">
@@ -318,10 +324,10 @@ export default function ReadabilityPanel({ readability }: Props) {
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-semibold text-zinc-300">
-              Blocchi testuali
+              {t('readability.text_blocks')}
               {!showAll && filteredBlocks.length < sortedBlocks.length && (
                 <span className="text-xs font-normal text-zinc-500 ml-2">
-                  (solo medio/difficili — {filteredBlocks.length}/{sortedBlocks.length})
+                  ({t('readability.only_medium_hard')} — {filteredBlocks.length}/{sortedBlocks.length})
                 </span>
               )}
             </h4>
@@ -330,14 +336,14 @@ export default function ReadabilityPanel({ readability }: Props) {
                 onClick={() => setShowAll(v => !v)}
                 className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
               >
-                {showAll ? 'Nascondi facili' : 'Mostra tutti'}
+                {showAll ? t('readability.hide_easy') : t('readability.show_all')}
               </button>
             )}
           </div>
 
           {filteredBlocks.length === 0 && (
             <div className="flex items-center justify-center h-20 text-emerald-400 text-sm">
-              Tutti i blocchi hanno punteggio Gulpease ≥ 80 (facili).
+              {t('readability.all_easy')}
             </div>
           )}
 
@@ -346,6 +352,7 @@ export default function ReadabilityPanel({ readability }: Props) {
               key={`${selectedPage}-${i}`}
               block={block}
               pageUrl={page.page_url}
+              readabilityType={page.readability_type}
             />
           ))}
         </div>

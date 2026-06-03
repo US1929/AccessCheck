@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Issue } from '../types'
+import { useLanguage } from '../LanguageContext'
 
 interface ScreenshotViewerProps {
   screenshotBase64: string
@@ -16,13 +17,6 @@ const impactColorMap: Record<Issue['impact'], string> = {
   minor: '#22c55e',
 }
 
-const impactShortLabel: Record<Issue['impact'], string> = {
-  critical: 'CRITICO',
-  serious: 'GRAVE',
-  moderate: 'MEDIO',
-  minor: 'MINORE',
-}
-
 function isContrastIssue(issue: Issue) {
   return issue.rule_id.includes('contrast') || issue.tags.includes('cat.color')
 }
@@ -34,9 +28,17 @@ export function ScreenshotViewer({
   onSelectIssue,
   pageUrl,
 }: ScreenshotViewerProps) {
+  const { t } = useLanguage()
   const imgRef = useRef<HTMLImageElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
+
+  const impactShortLabel: Record<Issue['impact'], string> = {
+    critical: t('app.critical').toUpperCase(),
+    serious: t('app.serious').toUpperCase(),
+    moderate: t('app.moderate').toUpperCase(),
+    minor: t('app.minor').toUpperCase(),
+  }
 
   const issuesWithBoxes = useMemo(() => issues.filter((item) => item.bounding_box), [issues])
 
@@ -71,7 +73,7 @@ export function ScreenshotViewer({
     return (
       <div className="browser-chrome flex min-h-[260px] items-center justify-center">
         <p className="text-center text-sm text-zinc-500">
-          Run a scan to view the screenshot.
+          {t('screenshot.run_scan')}
         </p>
       </div>
     )
@@ -94,16 +96,16 @@ export function ScreenshotViewer({
           <svg className="h-3 w-3 shrink-0 opacity-50" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.75 1.06v1.69c-.9.08-1.73.4-2.43.9L3.56 3.44A5.97 5.97 0 0 1 7.25 2.06zm1.5 0a5.97 5.97 0 0 1 3.69 1.38L11.18 4.65a4.5 4.5 0 0 0-2.43-.9V2.06zM3.44 3.56 4.65 4.82a4.5 4.5 0 0 0-.9 2.43H2.06a5.97 5.97 0 0 1 1.38-3.69zm9.12 0a5.97 5.97 0 0 1 1.38 3.69h-1.69a4.5 4.5 0 0 0-.9-2.43l1.21-1.26zM2.06 8.75h1.69c.08.9.4 1.73.9 2.43L3.44 12.44A5.97 5.97 0 0 1 2.06 8.75zm11.88 0a5.97 5.97 0 0 1-1.38 3.69l-1.21-1.26c.5-.7.82-1.53.9-2.43h1.69zM4.65 11.35l1.17 1.18a4.5 4.5 0 0 0 1.43.41v1.69a5.97 5.97 0 0 1-3.69-1.38l1.09-1.9zm6.7 0 1.09 1.9a5.97 5.97 0 0 1-3.69 1.38v-1.69a4.5 4.5 0 0 0 1.43-.41l1.17-1.18z"/>
           </svg>
-          <span className="truncate">{displayUrl || 'nessuna pagina caricata'}</span>
+          <span className="truncate">{displayUrl || t('screenshot.no_page_loaded')}</span>
         </div>
         {/* Legend */}
         <div className="hidden items-center gap-2 text-[10px] sm:flex">
-          <span className="flex items-center gap-1 text-rose-400"><span className="h-2 w-2 rounded-full bg-rose-500/70" />Critical</span>
-          <span className="flex items-center gap-1 text-orange-400"><span className="h-2 w-2 rounded-full bg-orange-500/70" />Serious</span>
-          <span className="flex items-center gap-1 text-amber-400"><span className="h-2 w-2 rounded-full bg-amber-500/70" />Moderateum</span>
-          <span className="flex items-center gap-1 text-emerald-400"><span className="h-2 w-2 rounded-full bg-emerald-500/70" />Minor</span>
+          <span className="flex items-center gap-1 text-rose-400"><span className="h-2 w-2 rounded-full bg-rose-500/70" />{t('app.critical')}</span>
+          <span className="flex items-center gap-1 text-orange-400"><span className="h-2 w-2 rounded-full bg-orange-500/70" />{t('app.serious')}</span>
+          <span className="flex items-center gap-1 text-amber-400"><span className="h-2 w-2 rounded-full bg-amber-500/70" />{t('app.moderate')}</span>
+          <span className="flex items-center gap-1 text-emerald-400"><span className="h-2 w-2 rounded-full bg-emerald-500/70" />{t('app.minor')}</span>
         </div>
-        <span className="ml-2 text-[10px] text-zinc-500">{issuesWithBoxes.length} issue mappate</span>
+        <span className="ml-2 text-[10px] text-zinc-500">{issuesWithBoxes.length} {t('screenshot.mapped_issues')}</span>
       </div>
 
       {/* ── Screenshot stage ── */}
@@ -123,7 +125,7 @@ export function ScreenshotViewer({
               const contrastIssue = isContrastIssue(issue)
               const borderColor = contrastIssue ? '#f59e0b' : impactColorMap[issue.impact]
               const isSelected = issue.issue_id === selectedIssueId
-              const shortLabel = contrastIssue ? 'CONTRASTO' : impactShortLabel[issue.impact]
+              const shortLabel = contrastIssue ? t('screenshot.contrast').toUpperCase() : impactShortLabel[issue.impact]
 
               return (
                 <button
